@@ -14,7 +14,9 @@ class InMemoryRepositories implements Repositories {
         parts = _Parts(data.parts),
         recalls = _Recalls(data.recalls),
         guides = _Guides(data.guides),
-        reminderLog = _ReminderLog();
+        reminderLog = _ReminderLog() {
+    orders = _Orders(parts as _Parts);
+  }
 
   InMemoryRepositories.empty()
       : users = _Users(null),
@@ -23,7 +25,9 @@ class InMemoryRepositories implements Repositories {
         parts = _Parts([]),
         recalls = _Recalls([]),
         guides = _Guides([]),
-        reminderLog = _ReminderLog();
+        reminderLog = _ReminderLog() {
+    orders = _Orders(parts as _Parts);
+  }
 
   @override
   final UserRepository users;
@@ -33,6 +37,8 @@ class InMemoryRepositories implements Repositories {
   final ServiceRepository services;
   @override
   final PartsRepository parts;
+  @override
+  late final OrderRepository orders;
   @override
   final RecallRepository recalls;
   @override
@@ -110,6 +116,7 @@ class _Services implements ServiceRepository {
 class _Parts implements PartsRepository {
   _Parts(List<Part> p) : _s = BehaviorSubject.seeded(p);
   final BehaviorSubject<List<Part>> _s;
+  List<Part> get value => _s.value;
   @override
   Stream<List<Part>> watchAll() => _s;
   @override
@@ -122,6 +129,36 @@ class _Parts implements PartsRepository {
 
   @override
   Future<void> delete(String id) async => _s.add(_s.value.where((p) => p.id != id).toList());
+}
+
+class _Orders implements OrderRepository {
+  _Orders(this._parts);
+  final _Parts _parts;
+  final _s = BehaviorSubject<List<PartOrder>>.seeded([]);
+
+  @override
+  Stream<List<PartOrder>> watchAll() => _s;
+
+  @override
+  Future<void> upsert(PartOrder order) async {
+    final list = [..._s.value];
+    final i = list.indexWhere((x) => x.id == order.id);
+    i < 0 ? list.insert(0, order) : list[i] = order;
+    _s.add(list);
+  }
+
+  @override
+  Future<void> delete(String id) async => _s.add(_s.value.where((o) => o.id != id).toList());
+
+  @override
+  Future<void> receive(String orderId, DateTime at) async {
+    final order = _s.value.where((o) => o.id == orderId).firstOrNull;
+    if (order == null || !order.isOpen) return;
+    await upsert(order.copyWith(status: OrderStatus.received, receivedOn: at));
+    // Read the current value: awaiting a stream stalls under the widget tester's fake clock.
+    final part = _parts.value.where((p) => p.id == order.partId).firstOrNull;
+    if (part != null) await _parts.upsert(part.copyWith(quantity: part.quantity + order.quantity));
+  }
 }
 
 class _Recalls implements RecallRepository {
@@ -143,6 +180,12 @@ class _Guides implements GuideRepository {
   Future<Guide?> get(String id) async => _s.value.where((g) => g.id == id).firstOrNull;
   @override
   Future<void> upsert(Guide g) async => _s.add([..._s.value.where((x) => x.id != g.id), g]);
+  final _saved = BehaviorSubject<Set<String>>.seeded({});
+  @override
+  Stream<Set<String>> watchSavedIds() => _saved;
+  @override
+  Future<void> setSaved(String guideId, bool saved) async =>
+      _saved.add(saved ? {..._saved.value, guideId} : ({..._saved.value}..remove(guideId)));
 }
 
 class _ReminderLog implements ReminderLogRepository {

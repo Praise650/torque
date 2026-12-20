@@ -177,6 +177,33 @@ void main() {
     expect(decoder.requested, isEmpty);
   });
 
+  testWidgets('a VIN whose check digit is wrong warns first, and a second tap looks it up anyway', (t) async {
+    await open(t, with_: InMemoryRepositories(data));
+    await t.tap(find.text('+'));
+    await t.pumpAndSettle();
+    await enterVin(t, '1M8GDM9A1KP042788'); // the real check digit is X
+
+    await t.tap(find.text('Decode VIN'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('check digit'), findsOneWidget);
+    expect(decoder.requested, isEmpty);
+
+    await t.tap(find.text('Decode VIN'));
+    await t.pumpAndSettle();
+    expect(decoder.requested, ['1M8GDM9A1KP042788']);
+  });
+
+  testWidgets('a VIN with a correct check digit, or a non-North-American one, is not questioned', (t) async {
+    await open(t, with_: InMemoryRepositories(data));
+    await t.tap(find.text('+'));
+    await t.pumpAndSettle();
+    await enterVin(t, '1M8GDM9AXKP042788');
+    await t.tap(find.text('Decode VIN'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('check digit'), findsNothing);
+    expect(decoder.requested, ['1M8GDM9AXKP042788']);
+  });
+
   testWidgets('unreachable lookup offers manual entry, which validates', (t) async {
     await open(t, result: const VinDecodeError(VinDecodeFailure.unreachable));
     await startFlow(t);

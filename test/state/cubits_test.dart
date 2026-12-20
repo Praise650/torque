@@ -115,6 +115,56 @@ void main() {
     expect(s.entries.any((e) => e.item.category == ServiceCategory.oil), isFalse);
   });
 
+  group('logService verification backstop', () {
+    test('blocked entries are refused and nothing is saved', () async {
+      final s = await settle<ScheduleState>(
+        schedule,
+        (s) => s.entries.isNotEmpty,
+      );
+      final oil = s.entries.first.item;
+      await expectLater(
+        schedule.logService([oil.id], mileage: 9999999),
+        throwsA(isA<VerificationException>()),
+      );
+      await expectLater(
+        schedule.logService(const [], mileage: 41300),
+        throwsA(isA<VerificationException>()),
+      );
+      expect(schedule.state.history, isEmpty);
+    });
+
+    test('warnings are refused until acknowledged', () async {
+      final s = await settle<ScheduleState>(
+        schedule,
+        (s) => s.entries.isNotEmpty,
+      );
+      final oil = s.entries.first.item;
+      // Below the vehicle's current 41,200.
+      await expectLater(
+        schedule.logService([oil.id], mileage: 39000),
+        throwsA(
+          isA<VerificationException>().having(
+            (e) => e.findings.blocked,
+            'blocked',
+            isFalse,
+          ),
+        ),
+      );
+      await schedule.logService(
+        [oil.id],
+        mileage: 39000,
+        acknowledgedWarnings: true,
+      );
+      final after = await settle<ScheduleState>(
+        schedule,
+        (s) => s.history.isNotEmpty,
+      );
+      expect(after.history.single.mileage, 39000);
+      // A lower reading must not drag the odometer down.
+      expect(garage.state.selected!.odometerMiles, 41200);
+    });
+  });
+
   test('logging a service updates schedule, history, shelf and restock', () async {
     final before = await settle<ScheduleState>(schedule, (s) => s.entries.isNotEmpty);
     final oil = before.entries.first.item;
