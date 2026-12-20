@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../domain/domain.dart';
 import '../../domain/units.dart';
@@ -13,6 +12,8 @@ import '../../widgets/torque_button.dart';
 import '../../widgets/torque_card.dart';
 import '../../widgets/torque_segmented.dart';
 import '../format.dart';
+import '../verification_copy.dart';
+import '../../widgets/torque_icon.dart';
 
 /// Opens the log-service form. [itemIds] are checked on open; pass none to
 /// start with nothing selected (the "+" button).
@@ -47,6 +48,31 @@ class _LogServicePageState extends State<LogServicePage> {
   bool _mileageSeeded = false;
   String? _error;
 
+  /// What the checks found on the last save attempt, and the form contents
+  /// they were found for. Warnings are only acknowledged for that exact form;
+  /// changing anything asks again.
+  List<Finding> _findings = const [];
+  String? _checkedFor;
+
+  String get _formKey => [
+        (_selected.toList()..sort()).join(','),
+        _date.toIso8601String(),
+        _mileage.text,
+        _cost.text,
+      ].join('|');
+
+  @override
+  void initState() {
+    super.initState();
+    // The button and the findings box depend on the form's contents.
+    _mileage.addListener(_onEdited);
+    _cost.addListener(_onEdited);
+  }
+
+  void _onEdited() {
+    if (_checkedFor != null && mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _mileage.dispose();
@@ -80,7 +106,7 @@ class _LogServicePageState extends State<LogServicePage> {
                   Row(
                     children: [
                       TorqueIconButton(
-                        icon: LucideIcons.x,
+                        icon: TorqueIcons.x,
                         tooltip: 'Close',
                         onPressed: () => Navigator.of(context).maybePop(),
                       ),
@@ -167,6 +193,10 @@ class _LogServicePageState extends State<LogServicePage> {
                       focusedBorder: _roundedBorder(TorqueColors.accent, width: 2),
                     ),
                   ),
+                  if (_findings.isNotEmpty && _checkedFor == _formKey) ...[
+                    const SizedBox(height: 12),
+                    _FindingsBox(findings: _findings, units: units),
+                  ],
                   if (_error != null) ...[
                     const SizedBox(height: 10),
                     Text(_error!, style: TorqueText.body(13, weight: FontWeight.w600, color: TorqueColors.accent700)),
@@ -177,7 +207,11 @@ class _LogServicePageState extends State<LogServicePage> {
             Padding(
               padding: const EdgeInsets.fromLTRB(TorqueSpace.screenX, 8, TorqueSpace.screenX, 12),
               child: TorqueButton(
-                label: count == 0 ? 'Select what was done' : 'Log $count ${count == 1 ? 'service' : 'services'}',
+                label: count == 0
+                    ? 'Select what was done'
+                    : _checkedFor == _formKey && _findings.isNotEmpty && !_findings.blocked
+                        ? 'Save anyway'
+                        : 'Log $count ${count == 1 ? 'service' : 'services'}',
                 height: 52,
                 fontSize: 16,
                 expand: true,
@@ -216,6 +250,18 @@ class _LogServicePageState extends State<LogServicePage> {
     final shop = _shop.text.trim();
     if (!_diy && shop.isEmpty) return setState(() => _error = 'Enter the shop name, or choose DIY.');
 
+    final miles = units.milesFromDisplay(shownMiles);
+    final cubit = context.read<ScheduleCubit>();
+    final findings = cubit.verifyLog(_selected.toList(), mileage: miles, date: _date, costCents: cents);
+    final acknowledged = _checkedFor == _formKey && !_findings.blocked;
+    if (findings.blocked || (findings.isNotEmpty && !acknowledged)) {
+      return setState(() {
+        _error = null;
+        _findings = findings;
+        _checkedFor = _formKey;
+      });
+    }
+
     setState(() {
       _error = null;
       _saving = true;
@@ -223,9 +269,10 @@ class _LogServicePageState extends State<LogServicePage> {
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final depleted = await context.read<ScheduleCubit>().logService(
+      final depleted = await cubit.logService(
             _selected.toList(),
-            mileage: units.milesFromDisplay(shownMiles),
+            mileage: miles,
+            acknowledgedWarnings: true,
             date: _date,
             costCents: cents,
             shop: _diy ? null : shop,
@@ -251,6 +298,46 @@ OutlineInputBorder _roundedBorder(Color color, {double width = 1}) => OutlineInp
       borderRadius: BorderRadius.circular(TorqueRadius.row),
       borderSide: BorderSide(color: color, width: width),
     );
+
+/// The checks' findings under the form: red for what blocks saving, amber
+/// for what only needs a second look.
+class _FindingsBox extends StatelessWidget {
+  const _FindingsBox({required this.findings, required this.units});
+
+  final List<Finding> findings;
+  final Units units;
+
+  @override
+  Widget build(BuildContext context) {
+    final blocked = findings.blocked;
+    final shown = blocked ? findings.blocks : findings;
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: TorqueCard(
+        color: blocked ? TorqueColors.accent100 : TorqueColors.neutral100,
+        borderColor: blocked ? TorqueColors.accent300 : TorqueColors.divider,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(findingsHeading(findings),
+                style: TorqueText.body(13, weight: FontWeight.w700, color: TorqueColors.accent700)),
+            for (final f in shown)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(findingText(f, units), style: TorqueText.body(13, height: 1.35)),
+              ),
+            if (!blocked) ...[
+              const SizedBox(height: 8),
+              Text('If it\'s right, save it as it is. Otherwise change it above.',
+                  style: TorqueText.body(12, color: TorqueColors.neutral700, height: 1.35)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _ItemRow extends StatelessWidget {
   const _ItemRow({required this.entry, required this.units, required this.selected, required this.onToggle});
@@ -281,7 +368,13 @@ class _ItemRow extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: selected ? null : Border.all(color: TorqueColors.neutral500, width: 2),
               ),
-              child: selected ? const Icon(LucideIcons.check, size: 16, color: TorqueColors.bg) : null,
+              child: selected
+                  ? const TorqueIcon(
+                      TorqueIcons.check,
+                      size: 16,
+                      color: TorqueColors.bg,
+                    )
+                  : null,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -318,7 +411,10 @@ class _DateField extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(TorqueRadius.pill),
       child: InputDecorator(
-        decoration: const InputDecoration(labelText: 'Date', suffixIcon: Icon(LucideIcons.calendar, size: 18)),
+        decoration: const InputDecoration(
+          labelText: 'Date',
+          suffixIcon: TorqueIcon(TorqueIcons.calendar, size: 18),
+        ),
         child: Text(formatDate(date), style: TorqueText.body(15, height: 1.3)),
       ),
     );

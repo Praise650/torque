@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/repositories/repositories.dart';
 import '../../domain/domain.dart';
@@ -18,6 +17,7 @@ import '../../widgets/torque_tag.dart';
 import '../format.dart';
 import '../log_service/log_service_page.dart';
 import 'schedule_view_model.dart';
+import '../../widgets/torque_icon.dart';
 
 /// Service schedule: connects the cubits (and guide lookups) to [ScheduleView].
 class ScheduleScreen extends StatelessWidget {
@@ -97,7 +97,12 @@ class _ScheduleViewState extends State<ScheduleView> {
                 ],
               ),
             ),
-            TorqueIconButton(icon: LucideIcons.plus, primary: true, onPressed: widget.onAdd, tooltip: 'Log service'),
+            TorqueIconButton(
+              icon: TorqueIcons.plus,
+              primary: true,
+              onPressed: widget.onAdd,
+              tooltip: 'Log service',
+            ),
           ],
         ),
         const SizedBox(height: TorqueSpace.blockGap),
@@ -215,7 +220,11 @@ class _UpcomingCardView extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(LucideIcons.bookOpen, size: 16, color: TorqueColors.neutral800),
+                const TorqueIcon(
+                  TorqueIcons.bookOpen,
+                  size: 16,
+                  color: TorqueColors.neutral800,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

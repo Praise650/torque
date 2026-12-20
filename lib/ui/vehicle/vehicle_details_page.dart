@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../state/garage_cubit.dart';
 import '../../state/user_cubit.dart';
@@ -11,9 +10,14 @@ import '../../widgets/torque_card.dart';
 import '../../widgets/torque_segmented.dart';
 import 'vehicle_details_view_model.dart';
 import 'vehicle_editors.dart';
+import '../../widgets/torque_icon.dart';
 
-Future<void> showVehicleDetails(BuildContext context, String vehicleId) => Navigator.of(context)
-    .push(MaterialPageRoute<void>(builder: (_) => VehicleDetailsPage(vehicleId: vehicleId)));
+Future<void> showVehicleDetails(BuildContext context, String vehicleId) =>
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VehicleDetailsPage(vehicleId: vehicleId),
+      ),
+    );
 
 /// Vehicle details: connects the cubits to [VehicleDetailsView].
 class VehicleDetailsPage extends StatelessWidget {
@@ -35,7 +39,7 @@ class VehicleDetailsPage extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(TorqueSpace.screenX),
               child: TorqueIconButton(
-                icon: LucideIcons.chevronLeft,
+                icon: TorqueIcons.chevronLeft,
                 tooltip: 'Back',
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
@@ -90,13 +94,29 @@ class _VehicleDetailsViewState extends State<VehicleDetailsView> {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(TorqueSpace.screenX, 6, TorqueSpace.screenX, 24),
+          padding: const EdgeInsets.fromLTRB(
+            TorqueSpace.screenX,
+            6,
+            TorqueSpace.screenX,
+            24,
+          ),
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                TorqueIconButton(icon: LucideIcons.chevronLeft, tooltip: 'Back', onPressed: widget.onBack),
-                Text('Vehicle', style: TorqueText.body(13, weight: FontWeight.w600, color: TorqueColors.neutral700)),
+                TorqueIconButton(
+                  icon: TorqueIcons.chevronLeft,
+                  tooltip: 'Back',
+                  onPressed: widget.onBack,
+                ),
+                Text(
+                  'Vehicle',
+                  style: TorqueText.body(
+                    13,
+                    weight: FontWeight.w600,
+                    color: TorqueColors.neutral700,
+                  ),
+                ),
                 TorqueButton(
                   label: 'Edit',
                   kind: TorqueButtonKind.secondary,
@@ -111,9 +131,18 @@ class _VehicleDetailsViewState extends State<VehicleDetailsView> {
               height: 150,
               decoration: const BoxDecoration(
                 color: TorqueColors.neutral200,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(999), bottom: Radius.circular(32)),
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(999),
+                  bottom: Radius.circular(32),
+                ),
               ),
-              child: const Center(child: Icon(LucideIcons.car, size: 40, color: TorqueColors.neutral600)),
+              child: const Center(
+                child: TorqueIcon(
+                  TorqueIcons.car,
+                  size: 40,
+                  color: TorqueColors.neutral600,
+                ),
+              ),
             ),
             const SizedBox(height: TorqueSpace.blockGap),
             Text(m.title, style: TorqueText.heading(28)),
@@ -121,7 +150,11 @@ class _VehicleDetailsViewState extends State<VehicleDetailsView> {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 m.idLine,
-                style: TorqueText.body(13, color: TorqueColors.neutral700, height: 1.3).copyWith(fontFamily: 'monospace'),
+                style: TorqueText.body(
+                  13,
+                  color: TorqueColors.neutral700,
+                  height: 1.3,
+                ).copyWith(fontFamily: 'monospace'),
               ),
             ),
             const SizedBox(height: TorqueSpace.blockGap),
@@ -129,7 +162,10 @@ class _VehicleDetailsViewState extends State<VehicleDetailsView> {
               alignment: Alignment.centerLeft,
               child: TorqueSegmented<VehicleTab>(
                 expand: false,
-                options: {VehicleTab.specs: 'Specs', VehicleTab.mods: 'Mods · ${m.mods.length}'},
+                options: {
+                  VehicleTab.specs: 'Specs',
+                  VehicleTab.mods: 'Mods · ${m.mods.length}',
+                },
                 value: _tab,
                 onChanged: (t) => setState(() => _tab = t),
               ),
@@ -175,54 +211,82 @@ class _VehicleDetailsViewState extends State<VehicleDetailsView> {
                 onTap: () => setState(() => _tab = VehicleTab.mods),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                  child: Text('See all',
-                      style: TorqueText.body(13, weight: FontWeight.w600, color: TorqueColors.accent700)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 6,
+                  ),
+                  child: Text(
+                    'See all',
+                    style: TorqueText.body(
+                      13,
+                      weight: FontWeight.w600,
+                      color: TorqueColors.accent700,
+                    ),
+                  ),
                 ),
               ),
           ],
         ),
         const SizedBox(height: 10),
-        for (final r in recent) Padding(padding: const EdgeInsets.only(bottom: 8), child: _ModRowView(row: r)),
+        for (final r in recent)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _ModRowView(row: r),
+          ),
       ],
     ];
   }
 
   List<Widget> _mods(VehicleDetailsViewModel m) => [
-        if (m.mods.isEmpty)
-          TorqueCard(
-            color: TorqueColors.neutral100,
-            radius: TorqueRadius.row,
-            padding: const EdgeInsets.all(16),
-            child: Text('No mods yet. Add one to track it and the upkeep it brings.',
-                style: TorqueText.body(13, color: TorqueColors.neutral700)),
-          )
-        else
-          for (final r in m.mods)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: _ModRowView(row: r, onRemove: widget.onRemoveMod == null ? null : () => _confirmRemove(r)),
-            ),
-        const SizedBox(height: 6),
-        TorqueButton(
-          label: 'Add a mod',
-          icon: LucideIcons.plus,
-          kind: TorqueButtonKind.secondary,
-          height: 48,
-          expand: true,
-          onPressed: widget.onAddMod,
+    if (m.mods.isEmpty)
+      TorqueCard(
+        color: TorqueColors.neutral100,
+        radius: TorqueRadius.row,
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          'No mods yet. Add one to track it and the upkeep it brings.',
+          style: TorqueText.body(13, color: TorqueColors.neutral700),
         ),
-      ];
+      )
+    else
+      for (final r in m.mods)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _ModRowView(
+            row: r,
+            onRemove: widget.onRemoveMod == null
+                ? null
+                : () => _confirmRemove(r),
+          ),
+        ),
+    const SizedBox(height: 6),
+    TorqueButton(
+      label: 'Add a mod',
+      icon: TorqueIcons.plus,
+      kind: TorqueButtonKind.secondary,
+      height: 48,
+      expand: true,
+      onPressed: widget.onAddMod,
+    ),
+  ];
 
   Future<void> _confirmRemove(ModRow row) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Remove ${row.title}?'),
-        content: const Text('Maintenance items this mod added to the schedule are removed too.'),
+        content: const Text(
+          'Maintenance items this mod added to the schedule are removed too.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Remove')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Remove'),
+          ),
         ],
       ),
     );
@@ -237,15 +301,25 @@ class _SpecCellView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(cell.label, style: TorqueText.body(11, color: TorqueColors.neutral700, height: 1.3)),
-            Text(cell.value, style: TorqueText.body(13, weight: FontWeight.w600, height: 1.3)),
-          ],
+    padding: const EdgeInsets.only(right: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          cell.label,
+          style: TorqueText.body(
+            11,
+            color: TorqueColors.neutral700,
+            height: 1.3,
+          ),
         ),
-      );
+        Text(
+          cell.value,
+          style: TorqueText.body(13, weight: FontWeight.w600, height: 1.3),
+        ),
+      ],
+    ),
+  );
 }
 
 class _ModRowView extends StatelessWidget {
@@ -256,27 +330,45 @@ class _ModRowView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TorqueCard(
-        color: TorqueColors.neutral100,
-        radius: TorqueRadius.row,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(row.title, style: TorqueText.body(14, weight: FontWeight.w700, height: 1.3)),
-                  Text(row.subtitle, style: TorqueText.body(12, color: TorqueColors.neutral700, height: 1.3)),
-                ],
+    color: TorqueColors.neutral100,
+    radius: TorqueRadius.row,
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                row.title,
+                style: TorqueText.body(
+                  14,
+                  weight: FontWeight.w700,
+                  height: 1.3,
+                ),
               ),
-            ),
-            if (onRemove != null)
-              IconButton(
-                tooltip: 'Remove ${row.title}',
-                icon: const Icon(LucideIcons.trash2, size: 18, color: TorqueColors.neutral700),
-                onPressed: onRemove,
+              Text(
+                row.subtitle,
+                style: TorqueText.body(
+                  12,
+                  color: TorqueColors.neutral700,
+                  height: 1.3,
+                ),
               ),
-          ],
+            ],
+          ),
         ),
-      );
+        if (onRemove != null)
+          IconButton(
+            tooltip: 'Remove ${row.title}',
+            icon: const TorqueIcon(
+              TorqueIcons.trash2,
+              size: 18,
+              color: TorqueColors.neutral700,
+            ),
+            onPressed: onRemove,
+          ),
+      ],
+    ),
+  );
 }
