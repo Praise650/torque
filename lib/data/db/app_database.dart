@@ -21,8 +21,10 @@ part 'app_database.g.dart';
     ServiceLogReceipts,
     Parts,
     PartVehicles,
+    PartOrders,
     Recalls,
     Guides,
+    SavedGuides,
     ReminderLog,
   ],
 )
@@ -39,13 +41,17 @@ class AppDatabase extends _$AppDatabase {
       ).map<void>((_) {}).startWith(null).asyncMap((_) => load());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       // v2: reminder log.
       if (from < 2) await m.createTable(reminderLog);
+      // v3: part orders.
+      if (from < 3) await m.createTable(partOrders);
+      // v4: saved guides.
+      if (from < 4) await m.createTable(savedGuides);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

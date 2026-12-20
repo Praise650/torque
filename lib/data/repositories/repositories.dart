@@ -1,6 +1,7 @@
 import '../../domain/repositories.dart';
 import '../db/app_database.dart';
 import 'drift_guide_repository.dart';
+import 'drift_order_repository.dart';
 import 'drift_parts_repository.dart';
 import 'drift_recall_repository.dart';
 import 'drift_reminder_log_repository.dart';
@@ -15,6 +16,7 @@ class Repositories {
       vehicles = DriftVehicleRepository(db),
       services = DriftServiceRepository(db),
       parts = DriftPartsRepository(db),
+      orders = DriftOrderRepository(db),
       recalls = DriftRecallRepository(db),
       guides = DriftGuideRepository(db),
       reminderLog = DriftReminderLogRepository(db);
@@ -23,6 +25,7 @@ class Repositories {
   final VehicleRepository vehicles;
   final ServiceRepository services;
   final PartsRepository parts;
+  final OrderRepository orders;
   final RecallRepository recalls;
   final GuideRepository guides;
   final ReminderLogRepository reminderLog;

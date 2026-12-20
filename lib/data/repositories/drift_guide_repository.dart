@@ -37,4 +37,24 @@ class DriftGuideRepository implements GuideRepository {
           body: guideBodyToJson(g),
         ),
       );
+
+  @override
+  Stream<Set<String>> watchSavedIds() => _db
+      .select(_db.savedGuides)
+      .watch()
+      .map((rows) => {for (final r in rows) r.guideId});
+
+  @override
+  Future<void> setSaved(String guideId, bool saved) => saved
+      ? _db
+            .into(_db.savedGuides)
+            .insertOnConflictUpdate(
+              SavedGuidesCompanion.insert(
+                guideId: guideId,
+                savedAt: DateTime.now(),
+              ),
+            )
+      : (_db.delete(
+          _db.savedGuides,
+        )..where((g) => g.guideId.equals(guideId))).go();
 }

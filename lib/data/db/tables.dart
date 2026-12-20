@@ -163,6 +163,29 @@ class Parts extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Part and vehicle links are plain text, not foreign keys: an order must
+/// survive its part being removed from the shelf.
+@DataClassName('PartOrderRow')
+class PartOrders extends Table {
+  TextColumn get id => text()();
+  TextColumn get partId => text().nullable()();
+  TextColumn get partName => text()();
+  IntColumn get quantity => integer()();
+  TextColumn get unit => text().withDefault(const Constant('ea'))();
+  TextColumn get vendor => text().nullable()();
+  IntColumn get priceCents => integer().nullable()();
+  DateTimeColumn get orderedOn => dateTime()();
+  DateTimeColumn get expectedOn => dateTime().nullable()();
+  DateTimeColumn get receivedOn => dateTime().nullable()();
+
+  /// `OrderStatus.name`.
+  TextColumn get status => text()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DataClassName('PartVehicleRow')
 class PartVehicles extends Table {
   TextColumn get partId =>
@@ -203,6 +226,17 @@ class Guides extends Table {
 
 /// Reminders already sent or scheduled, so none is sent twice. Rows whose
 /// [fireAt] is in the future are pending and are rebuilt on every re-plan.
+/// Bookmarked guides. The id is plain text, not a foreign key, so a bookmark
+/// survives a guide being re-seeded or replaced.
+@DataClassName('SavedGuideRow')
+class SavedGuides extends Table {
+  TextColumn get guideId => text()();
+  DateTimeColumn get savedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {guideId};
+}
+
 @DataClassName('ReminderLogRow')
 class ReminderLog extends Table {
   TextColumn get key => text()();

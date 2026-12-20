@@ -40,6 +40,19 @@ abstract interface class PartsRepository {
   Future<void> delete(String partId);
 }
 
+abstract interface class OrderRepository {
+  /// Every order, newest first.
+  Stream<List<PartOrder>> watchAll();
+  Future<void> upsert(PartOrder order);
+  Future<void> delete(String orderId);
+
+  /// Atomically marks the order received on [at] and adds its quantity to the
+  /// shelf part it restocks (if that part still exists). Does nothing for an
+  /// order that is already received or cancelled, so a double tap cannot
+  /// count it twice.
+  Future<void> receive(String orderId, DateTime at);
+}
+
 abstract interface class RecallRepository {
   /// Open and resolved recalls for the vehicle.
   Stream<List<Recall>> watch(String vehicleId);
@@ -52,6 +65,10 @@ abstract interface class GuideRepository {
   Stream<List<Guide>> watchAll();
   Future<Guide?> get(String id);
   Future<void> upsert(Guide guide);
+
+  /// Ids of the guides the user bookmarked.
+  Stream<Set<String>> watchSavedIds();
+  Future<void> setSaved(String guideId, bool saved);
 }
 
 /// Remembers which reminders were sent so none repeats.
