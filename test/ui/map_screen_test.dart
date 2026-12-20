@@ -7,14 +7,14 @@ import 'package:torque/ui/map/map_screen.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  Future<void> pump(WidgetTester t, {ValueChanged<dynamic>? onBook}) async {
+  Future<void> pump(WidgetTester t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
       MaterialApp(
         theme: buildTorqueTheme(),
-        home: Scaffold(body: MapScreen(onBook: onBook)),
+        home: Scaffold(body: MapScreen(liveMap: false)),
       ),
     );
   }
