@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../domain/domain.dart';
 import '../../state/garage_cubit.dart';
@@ -8,6 +7,7 @@ import '../../state/parts_cubit.dart';
 import '../../theme/torque_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/torque_button.dart';
+import '../../widgets/torque_icon.dart';
 
 /// Add a part (no [part]) or edit/delete an existing one.
 Future<void> showPartEditor(BuildContext context, {Part? part}) => showModalBottomSheet<void>(
@@ -74,7 +74,7 @@ class _PartEditorState extends State<PartEditor> {
             const SizedBox(height: 10),
             Row(
               children: [
-                _Stepper(
+                QuantityStepper(
                   value: _quantity,
                   onChanged: (q) => setState(() => _quantity = q),
                 ),
@@ -95,13 +95,13 @@ class _PartEditorState extends State<PartEditor> {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  _Choice(
+                  ChoicePill(
                     label: 'Any vehicle',
                     selected: _vehicles.isEmpty,
                     onTap: () => setState(_vehicles.clear),
                   ),
                   for (final v in vehicles)
-                    _Choice(
+                    ChoicePill(
                       label: v.model,
                       selected: _vehicles.contains(v.id),
                       onTap: () => setState(
@@ -184,10 +184,13 @@ class _PartEditorState extends State<PartEditor> {
   }
 }
 
-class _Stepper extends StatelessWidget {
-  const _Stepper({required this.value, required this.onChanged});
+class QuantityStepper extends StatelessWidget {
+  const QuantityStepper({super.key, required this.value, required this.onChanged, this.min = 0});
 
   final int value;
+
+  /// Lowest value the minus button goes to.
+  final int min;
   final ValueChanged<int> onChanged;
 
   @override
@@ -196,9 +199,9 @@ class _Stepper extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         TorqueIconButton(
-          icon: LucideIcons.minus,
+          icon: TorqueIcons.minus,
           tooltip: 'Decrease quantity',
-          onPressed: value > 0 ? () => onChanged(value - 1) : null,
+          onPressed: value > min ? () => onChanged(value - 1) : null,
         ),
         SizedBox(
           width: 40,
@@ -214,7 +217,7 @@ class _Stepper extends StatelessWidget {
           ),
         ),
         TorqueIconButton(
-          icon: LucideIcons.plus,
+          icon: TorqueIcons.plus,
           tooltip: 'Increase quantity',
           onPressed: () => onChanged(value + 1),
         ),
@@ -223,8 +226,8 @@ class _Stepper extends StatelessWidget {
   }
 }
 
-class _Choice extends StatelessWidget {
-  const _Choice({required this.label, required this.selected, required this.onTap});
+class ChoicePill extends StatelessWidget {
+  const ChoicePill({super.key, required this.label, required this.selected, required this.onTap});
 
   final String label;
   final bool selected;
