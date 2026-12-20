@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/repositories/repositories.dart';
 import '../../domain/domain.dart';
@@ -14,6 +13,7 @@ import '../../widgets/torque_card.dart';
 import '../../widgets/torque_tag.dart';
 import '../format.dart';
 import '../log_service/log_service_page.dart';
+import '../../widgets/torque_icon.dart';
 
 Future<void> showGuide(BuildContext context, String guideId) => Navigator.of(context)
     .push(MaterialPageRoute<void>(builder: (_) => GuidePage(guideId: guideId)));
@@ -29,8 +29,11 @@ class GuidePage extends StatelessWidget {
     final units = Units(context.watch<UserCubit>().state.unitSystem);
     final schedule = context.watch<ScheduleCubit>().state;
 
-    return StreamBuilder<List<Guide>>(
-      stream: context.read<Repositories>().guides.watchAll(),
+    final repo = context.read<Repositories>().guides;
+    return StreamBuilder<Set<String>>(
+      stream: repo.watchSavedIds(),
+      builder: (context, savedSnap) => StreamBuilder<List<Guide>>(
+      stream: repo.watchAll(),
       builder: (context, snap) {
         final guide = snap.data?.where((g) => g.id == guideId).firstOrNull;
         if (guide == null) {
@@ -41,7 +44,7 @@ class GuidePage extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(TorqueSpace.screenX),
                   child: TorqueIconButton(
-                    icon: LucideIcons.chevronLeft,
+                    icon: TorqueIcons.chevronLeft,
                     tooltip: 'Back',
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
@@ -59,10 +62,13 @@ class GuidePage extends StatelessWidget {
           guide: guide,
           units: units,
           linkedItemIds: linked,
+          saved: savedSnap.data?.contains(guide.id) ?? false,
+          onToggleSaved: (saved) => repo.setSaved(guide.id, saved),
           onBack: () => Navigator.of(context).maybePop(),
           onLogService: (ids) => Navigator.of(context).pushReplacement(logServiceRoute(ids)),
         );
       },
+      ),
     );
   }
 }
@@ -73,6 +79,8 @@ class GuideView extends StatefulWidget {
     required this.guide,
     required this.units,
     this.linkedItemIds = const [],
+    this.saved = false,
+    this.onToggleSaved,
     this.onBack,
     this.onLogService,
   });
@@ -84,6 +92,10 @@ class GuideView extends StatefulWidget {
   final List<String> linkedItemIds;
   final VoidCallback? onBack;
   final ValueChanged<List<String>>? onLogService;
+
+  /// Whether the guide is bookmarked; [onToggleSaved] gets the new value.
+  final bool saved;
+  final ValueChanged<bool>? onToggleSaved;
 
   @override
   State<GuideView> createState() => _GuideViewState();
@@ -102,7 +114,11 @@ class _GuideViewState extends State<GuideView> {
     return Scaffold(
       body: Column(
         children: [
-          _Hero(onBack: widget.onBack),
+          _Hero(
+            onBack: widget.onBack,
+            saved: widget.saved,
+            onToggleSaved: widget.onToggleSaved == null ? null : () => widget.onToggleSaved!(!widget.saved),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(TorqueSpace.screenX, 16, TorqueSpace.screenX, 16),
@@ -206,11 +222,13 @@ class _GuideViewState extends State<GuideView> {
 }
 
 /// Placeholder hero (no photo assets yet) with the design's rounded
-/// bottom-left corner and a floating back button.
+/// bottom-left corner and floating back and bookmark buttons.
 class _Hero extends StatelessWidget {
-  const _Hero({this.onBack});
+  const _Hero({this.onBack, this.saved = false, this.onToggleSaved});
 
   final VoidCallback? onBack;
+  final bool saved;
+  final VoidCallback? onToggleSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -226,11 +244,26 @@ class _Hero extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(TorqueSpace.screenX, 6, TorqueSpace.screenX, 0),
           child: Align(
-            alignment: Alignment.topLeft,
-            child: TorqueIconButton(
-              icon: LucideIcons.chevronLeft,
-              tooltip: 'Back',
-              onPressed: onBack,
+            alignment: Alignment.topCenter,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                TorqueIconButton(
+                  icon: TorqueIcons.chevronLeft,
+                  tooltip: 'Back',
+                  onPressed: onBack,
+                ),
+                if (onToggleSaved != null)
+                  Semantics(
+                    toggled: saved,
+                    child: TorqueIconButton(
+                      icon: saved ? TorqueIcons.bookmarkFilled : TorqueIcons.bookmark,
+                      tooltip: saved ? 'Remove from saved' : 'Save guide',
+                      primary: saved,
+                      onPressed: onToggleSaved,
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -335,8 +368,8 @@ class _Marker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (state) {
-      _StepState.done => (TorqueColors.accent2, Colors.white),
-      _StepState.current => (TorqueColors.accent, TorqueColors.bg),
+      _StepState.done => (TorqueColors.accent2Fill, Colors.white),
+      _StepState.current => (TorqueColors.accentFill, TorqueColors.bg),
       _StepState.upcoming => (TorqueColors.neutral300, TorqueColors.text),
     };
     return Container(
@@ -345,8 +378,16 @@ class _Marker extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
       child: state == _StepState.done
-          ? Icon(LucideIcons.check, size: 14, color: fg)
-          : Text('$number', style: TorqueText.body(12, weight: FontWeight.w700, color: fg, height: 1.2)),
+          ? TorqueIcon(TorqueIcons.check, size: 14, color: fg)
+          : Text(
+              '$number',
+              style: TorqueText.body(
+                12,
+                weight: FontWeight.w700,
+                color: fg,
+                height: 1.2,
+              ),
+            ),
     );
   }
 }
