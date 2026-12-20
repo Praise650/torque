@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/torque_theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/torque_icon.dart';
 
 enum ShellTab { garage, schedule, map, parts, profile }
 
@@ -24,15 +24,15 @@ class ShellNavigator extends InheritedWidget {
 class _Dest {
   const _Dest(this.label, this.icon);
   final String label;
-  final IconData icon;
+  final TorqueIconData icon;
 }
 
 const _destinations = [
-  _Dest('Garage', LucideIcons.car),
-  _Dest('Schedule', LucideIcons.calendarClock),
-  _Dest('Map', LucideIcons.mapPin),
-  _Dest('Parts & DIY', LucideIcons.wrench),
-  _Dest('Profile', LucideIcons.user),
+  _Dest('Garage', TorqueIcons.car),
+  _Dest('Schedule', TorqueIcons.calendarClock),
+  _Dest('Map', TorqueIcons.mapPin),
+  _Dest('Parts & DIY', TorqueIcons.wrench),
+  _Dest('Profile', TorqueIcons.user),
 ];
 
 /// Five-tab shell. Cupertino-style bar on iOS, Material 3 bar on Android.
@@ -151,7 +151,7 @@ class _AppShellState extends State<AppShell> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: [
           for (final d in _destinations)
-            NavigationDestination(icon: Icon(d.icon), label: d.label),
+            NavigationDestination(icon: TorqueIcon(d.icon), label: d.label),
         ],
       ),
     );
@@ -178,7 +178,7 @@ class _IosTab extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(dest.icon, size: 24, color: color),
+            TorqueIcon(dest.icon, size: 24, color: color),
             const SizedBox(height: 2),
             Text(
               dest.label,

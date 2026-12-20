@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../domain/domain.dart';
 import '../../domain/units.dart';
@@ -13,9 +12,15 @@ import '../../widgets/torque_card.dart';
 import '../../widgets/torque_segmented.dart';
 import '../../widgets/torque_tag.dart';
 import '../format.dart';
+import '../verification_copy.dart';
+import '../../widgets/torque_icon.dart';
 
-Future<void> showAddVehicle(BuildContext context) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const AddVehiclePage()));
+Future<void> showAddVehicle(BuildContext context) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    fullscreenDialog: true,
+    builder: (_) => const AddVehiclePage(),
+  ),
+);
 
 enum _Step { vin, confirm }
 
@@ -39,6 +44,12 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
   bool _decoding = false;
   bool _canEnterManually = false;
   String? _error;
+
+  /// The reading the user was already warned about; saving it again goes ahead.
+  int? _warnedMiles;
+
+  /// The VIN the user was already warned about; looking it up again goes ahead.
+  String? _warnedVin;
 
   DecodedVehicle? _decoded;
   bool get _manual => _decoded == null;
@@ -78,11 +89,18 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(TorqueSpace.screenX, 6, TorqueSpace.screenX, 0),
+                padding: const EdgeInsets.fromLTRB(
+                  TorqueSpace.screenX,
+                  6,
+                  TorqueSpace.screenX,
+                  0,
+                ),
                 child: Row(
                   children: [
                     TorqueIconButton(
-                      icon: _step == _Step.vin ? LucideIcons.x : LucideIcons.chevronLeft,
+                      icon: _step == _Step.vin
+                          ? TorqueIcons.x
+                          : TorqueIcons.chevronLeft,
                       tooltip: _step == _Step.vin ? 'Close' : 'Back',
                       onPressed: () => Navigator.of(context).maybePop(),
                     ),
@@ -90,7 +108,11 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
                       child: Text(
                         'Step ${_step.index + 1} of 2',
                         textAlign: TextAlign.center,
-                        style: TorqueText.body(13, weight: FontWeight.w600, color: TorqueColors.neutral700),
+                        style: TorqueText.body(
+                          13,
+                          weight: FontWeight.w600,
+                          color: TorqueColors.neutral700,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 44),
@@ -107,8 +129,12 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
                         child: Container(
                           height: 6,
                           decoration: BoxDecoration(
-                            color: i <= _step.index ? TorqueColors.accent : TorqueColors.neutral300,
-                            borderRadius: BorderRadius.circular(TorqueRadius.pill),
+                            color: i <= _step.index
+                                ? TorqueColors.accent
+                                : TorqueColors.neutral300,
+                            borderRadius: BorderRadius.circular(
+                              TorqueRadius.pill,
+                            ),
                           ),
                         ),
                       ),
@@ -154,16 +180,32 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
           _error = null;
           _canEnterManually = false;
         }),
-        style: TorqueText.body(15, weight: FontWeight.w600).copyWith(fontFamily: 'monospace', letterSpacing: .9),
+        style: TorqueText.body(
+          15,
+          weight: FontWeight.w600,
+        ).copyWith(fontFamily: 'monospace', letterSpacing: .9),
         decoration: InputDecoration(
           labelText: 'VIN',
           counterText: '',
-          suffixIcon: valid ? const Icon(LucideIcons.check, size: 18, color: TorqueColors.accent2_700) : null,
+          suffixIcon: valid
+              ? const TorqueIcon(
+                  TorqueIcons.check,
+                  size: 18,
+                  color: TorqueColors.accent2_700,
+                )
+              : null,
         ),
       ),
       if (_error != null) ...[
         const SizedBox(height: 10),
-        Text(_error!, style: TorqueText.body(13, weight: FontWeight.w600, color: TorqueColors.accent700)),
+        Text(
+          _error!,
+          style: TorqueText.body(
+            13,
+            weight: FontWeight.w600,
+            color: TorqueColors.accent700,
+          ),
+        ),
       ],
       const SizedBox(height: 18),
       TorqueButton(
@@ -193,6 +235,14 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
     final vin = _normalizedVin;
     if (context.read<GarageCubit>().state.vehicles.any((v) => v.vin == vin)) {
       return setState(() => _error = 'That VIN is already in your garage.');
+    }
+    final findings = verifyVin(vin);
+    if (findings.isNotEmpty && _warnedVin != vin) {
+      return setState(() {
+        _warnedVin = vin;
+        _error = '${findingText(findings.first, Units(_unitSystem))} '
+            'If it\'s right, tap Decode VIN again.';
+      });
     }
     final decoder = context.read<VinDecoder>();
     setState(() {
@@ -227,17 +277,32 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       InputDecorator(
         decoration: InputDecoration(
           labelText: 'VIN',
-          suffixIcon: _manual ? null : const Icon(LucideIcons.check, size: 18, color: TorqueColors.accent2_700),
+          suffixIcon: _manual
+              ? null
+              : const TorqueIcon(
+                  TorqueIcons.check,
+                  size: 18,
+                  color: TorqueColors.accent2_700,
+                ),
         ),
         child: Text(
           _normalizedVin,
-          style: TorqueText.body(15, weight: FontWeight.w600).copyWith(fontFamily: 'monospace', letterSpacing: .9),
+          style: TorqueText.body(
+            15,
+            weight: FontWeight.w600,
+          ).copyWith(fontFamily: 'monospace', letterSpacing: .9),
         ),
       ),
       const SizedBox(height: 16),
-      if (_decoded != null) _DecodedCard(vehicle: _decoded!) else ..._manualFields(),
+      if (_decoded != null)
+        _DecodedCard(vehicle: _decoded!)
+      else
+        ..._manualFields(),
       const SizedBox(height: 16),
-      Text('Current odometer', style: TorqueText.body(12, color: TorqueColors.neutral700)),
+      Text(
+        'Current odometer',
+        style: TorqueText.body(12, color: TorqueColors.neutral700),
+      ),
       const SizedBox(height: 6),
       Row(
         children: [
@@ -245,8 +310,14 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
             child: TextField(
               controller: _odometer,
               keyboardType: TextInputType.number,
-              style: TorqueText.body(18, weight: FontWeight.w600).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-              decoration: InputDecoration(hintText: '0', suffixText: units.distanceUnit),
+              style: TorqueText.body(
+                18,
+                weight: FontWeight.w600,
+              ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              decoration: InputDecoration(
+                hintText: '0',
+                suffixText: units.distanceUnit,
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -260,26 +331,44 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
         ],
       ),
       const SizedBox(height: 16),
-      Text('Keep mileage updated from', style: TorqueText.body(12, color: TorqueColors.neutral700)),
+      Text(
+        'Keep mileage updated from',
+        style: TorqueText.body(12, color: TorqueColors.neutral700),
+      ),
       const SizedBox(height: 8),
       Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
           for (final s in OdometerSource.values)
-            _SourceChip(label: sourceLabel(s), selected: s == _source, onTap: () => setState(() => _source = s)),
+            _SourceChip(
+              label: sourceLabel(s),
+              selected: s == _source,
+              onTap: () => setState(() => _source = s),
+            ),
         ],
       ),
       if (_source != OdometerSource.manual) ...[
         const SizedBox(height: 8),
         Text(
           'Automatic updates are not available yet. Enter the mileage yourself for now.',
-          style: TorqueText.body(12, color: TorqueColors.neutral700, height: 1.4),
+          style: TorqueText.body(
+            12,
+            color: TorqueColors.neutral700,
+            height: 1.4,
+          ),
         ),
       ],
       if (_error != null) ...[
         const SizedBox(height: 12),
-        Text(_error!, style: TorqueText.body(13, weight: FontWeight.w600, color: TorqueColors.accent700)),
+        Text(
+          _error!,
+          style: TorqueText.body(
+            13,
+            weight: FontWeight.w600,
+            color: TorqueColors.accent700,
+          ),
+        ),
       ],
       const SizedBox(height: 20),
       TorqueButton(
@@ -293,53 +382,62 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
   }
 
   List<Widget> _manualFields() => [
-        Text('We could not decode this VIN, so fill in the basics.',
-            style: TorqueText.body(13, color: TorqueColors.neutral700, height: 1.4)),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            SizedBox(
-              width: 110,
-              child: TextField(
-                controller: _year,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Year'),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: TextField(
-                controller: _make,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Make'),
-              ),
-            ),
-          ],
+    Text(
+      'We could not decode this VIN, so fill in the basics.',
+      style: TorqueText.body(13, color: TorqueColors.neutral700, height: 1.4),
+    ),
+    const SizedBox(height: 10),
+    Row(
+      children: [
+        SizedBox(
+          width: 110,
+          child: TextField(
+            controller: _year,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Year'),
+          ),
         ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: _model,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Model'),
+        const SizedBox(width: 10),
+        Expanded(
+          child: TextField(
+            controller: _make,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(labelText: 'Make'),
+          ),
         ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: _trim,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Trim (optional)'),
-        ),
-        const SizedBox(height: 10),
-        TorqueSegmented<Powertrain>(
-          options: const {Powertrain.gas: 'Gas', Powertrain.hybrid: 'Hybrid', Powertrain.ev: 'EV'},
-          value: _powertrain,
-          onChanged: (p) => setState(() => _powertrain = p),
-        ),
-      ];
+      ],
+    ),
+    const SizedBox(height: 10),
+    TextField(
+      controller: _model,
+      textCapitalization: TextCapitalization.words,
+      decoration: const InputDecoration(labelText: 'Model'),
+    ),
+    const SizedBox(height: 10),
+    TextField(
+      controller: _trim,
+      textCapitalization: TextCapitalization.words,
+      decoration: const InputDecoration(labelText: 'Trim (optional)'),
+    ),
+    const SizedBox(height: 10),
+    TorqueSegmented<Powertrain>(
+      options: const {
+        Powertrain.gas: 'Gas',
+        Powertrain.hybrid: 'Hybrid',
+        Powertrain.ev: 'EV',
+      },
+      value: _powertrain,
+      onChanged: (p) => setState(() => _powertrain = p),
+    ),
+  ];
 
   Future<void> _save() async {
     final units = Units(_unitSystem);
     final shown = parseWholeNumber(_odometer.text);
-    if (shown == null) return setState(() => _error = 'Enter the odometer reading as a whole number.');
+    if (shown == null) {      return setState(
+        () => _error = 'Enter the odometer reading as a whole number.',
+      );
+    }
 
     final DecodedVehicle details;
     if (_decoded != null) {
@@ -348,7 +446,9 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
       final year = parseWholeNumber(_year.text);
       final maxYear = widget.now().year + 1;
       if (year == null || year < 1981 || year > maxYear) {
-        return setState(() => _error = 'Enter a model year between 1981 and $maxYear.');
+        return setState(
+          () => _error = 'Enter a model year between 1981 and $maxYear.',
+        );
       }
       if (_make.text.trim().isEmpty || _model.text.trim().isEmpty) {
         return setState(() => _error = 'Enter the make and model.');
@@ -360,6 +460,25 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
         trim: _trim.text.trim().isEmpty ? null : _trim.text.trim(),
         powertrain: _powertrain,
       );
+    }
+
+    final checkedMiles = units.milesFromDisplay(shown);
+    final findings = checkOdometer(
+      miles: checkedMiles,
+      at: widget.now(),
+      now: widget.now(),
+      history: const [],
+      vehicleYear: details.year,
+    );
+    if (findings.blocked || (findings.isNotEmpty && _warnedMiles != checkedMiles)) {
+      final shownFindings = findings.blocked ? findings.blocks : findings;
+      return setState(() {
+        _warnedMiles = findings.blocked ? null : checkedMiles;
+        _error = [
+          for (final f in shownFindings) findingText(f, units),
+          if (!findings.blocked) 'If that\'s right, tap Add vehicle again.',
+        ].join(' ');
+      });
     }
 
     setState(() {
@@ -375,22 +494,30 @@ class _AddVehiclePageState extends State<AddVehiclePage> {
     // Nothing else creates a user yet; the first vehicle does. They can
     // rename themselves in Profile.
     if (userCubit.state.user == null) {
-      await userCubit.save(User(id: 'user-local', name: 'Driver', unitSystem: _unitSystem));
+      await userCubit.save(
+        User(id: 'user-local', name: 'Driver', unitSystem: _unitSystem),
+      );
     }
-    await garage.addVehicle(Vehicle(
-      id: 'v-${now.microsecondsSinceEpoch}',
-      vin: _normalizedVin,
-      year: details.year,
-      make: details.make,
-      model: details.model,
-      trim: details.trim,
-      powertrain: details.powertrain,
-      specs: VehicleSpecs(engine: details.engine, output: details.output, transmission: details.transmission),
-      odometerMiles: miles,
-      odometerSource: _source,
-      lastSync: now,
-      odometerHistory: [OdometerReading(now, miles)],
-    ));
+    await garage.addVehicle(
+      Vehicle(
+        id: 'v-${now.microsecondsSinceEpoch}',
+        vin: _normalizedVin,
+        year: details.year,
+        make: details.make,
+        model: details.model,
+        trim: details.trim,
+        powertrain: details.powertrain,
+        specs: VehicleSpecs(
+          engine: details.engine,
+          output: details.output,
+          transmission: details.transmission,
+        ),
+        odometerMiles: miles,
+        odometerSource: _source,
+        lastSync: now,
+        odometerHistory: [OdometerReading(now, miles)],
+      ),
+    );
     navigator.pop();
   }
 }
@@ -424,18 +551,22 @@ class _DecodedCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(vehicle.displayName, style: TorqueText.heading(22)),
                     if (vehicle.trim != null)
-                      Text(vehicle.trim!, style: TorqueText.body(13, color: TorqueColors.neutral700, height: 1.3)),
+                      Text(
+                        vehicle.trim!,
+                        style: TorqueText.body(
+                          13,
+                          color: TorqueColors.neutral700,
+                          height: 1.3,
+                        ),
+                      ),
                   ],
                 ),
               ),
-              TorqueTag(
-                switch (vehicle.powertrain) {
-                  Powertrain.gas => 'Gas',
-                  Powertrain.hybrid => 'Hybrid',
-                  Powertrain.ev => 'EV',
-                },
-                kind: TorqueTagKind.accent2,
-              ),
+              TorqueTag(switch (vehicle.powertrain) {
+                Powertrain.gas => 'Gas',
+                Powertrain.hybrid => 'Hybrid',
+                Powertrain.ev => 'EV',
+              }, kind: TorqueTagKind.accent2),
             ],
           ),
           const SizedBox(height: 14),
@@ -448,8 +579,22 @@ class _DecodedCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(label, style: TorqueText.body(11, color: TorqueColors.neutral700, height: 1.3)),
-                      Text(value ?? '—', style: TorqueText.body(13, weight: FontWeight.w600, height: 1.3)),
+                      Text(
+                        label,
+                        style: TorqueText.body(
+                          11,
+                          color: TorqueColors.neutral700,
+                          height: 1.3,
+                        ),
+                      ),
+                      Text(
+                        value ?? '—',
+                        style: TorqueText.body(
+                          13,
+                          weight: FontWeight.w600,
+                          height: 1.3,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -462,7 +607,11 @@ class _DecodedCard extends StatelessWidget {
 }
 
 class _SourceChip extends StatelessWidget {
-  const _SourceChip({required this.label, required this.selected, required this.onTap});
+  const _SourceChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -470,27 +619,33 @@ class _SourceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        selected: selected,
-        label: label,
-        excludeSemantics: true,
-        child: Material(
-          color: selected ? TorqueColors.accent : Colors.transparent,
-          shape: StadiumBorder(side: selected ? BorderSide.none : const BorderSide(color: TorqueColors.accent)),
-          child: InkWell(
-            customBorder: const StadiumBorder(),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Text(
-                label,
-                style: TorqueText.body(13,
-                    weight: FontWeight.w600,
-                    color: selected ? TorqueColors.bg : TorqueColors.accent700,
-                    height: 1.3),
-              ),
+    button: true,
+    selected: selected,
+    label: label,
+    excludeSemantics: true,
+    child: Material(
+      color: selected ? TorqueColors.accentFill : Colors.transparent,
+      shape: StadiumBorder(
+        side: selected
+            ? BorderSide.none
+            : const BorderSide(color: TorqueColors.accent),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Text(
+            label,
+            style: TorqueText.body(
+              13,
+              weight: FontWeight.w600,
+              color: selected ? TorqueColors.bg : TorqueColors.accent700,
+              height: 1.3,
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

@@ -5,7 +5,7 @@ import 'shell/app_shell.dart';
 import 'shell/reminder_routing.dart';
 import 'ui/garage/garage_screen.dart';
 import 'ui/log_service/log_service_fab.dart';
-import 'ui/map/map_screen.dart';
+import 'ui/map/map_tab.dart';
 import 'ui/parts/parts_screen.dart';
 import 'ui/profile/profile_screen.dart';
 import 'ui/schedule/schedule_screen.dart';
@@ -27,7 +27,7 @@ class TorqueApp extends StatelessWidget {
           pages: const {
             ShellTab.garage: GarageScreen(),
             ShellTab.schedule: ScheduleScreen(),
-            ShellTab.map: MapScreen(),
+            ShellTab.map: MapTab(),
             ShellTab.parts: PartsScreen(),
             ShellTab.profile: ProfileScreen(),
           },

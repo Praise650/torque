@@ -9,6 +9,7 @@ import '../../theme/torque_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/torque_button.dart';
 import '../../widgets/torque_card.dart';
+import '../../widgets/torque_link.dart';
 import '../../widgets/torque_segmented.dart';
 import '../../widgets/torque_tag.dart';
 import '../add_vehicle/add_vehicle_page.dart';
@@ -274,27 +275,13 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.baseline,
-    textBaseline: TextBaseline.alphabetic,
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      Text(title, style: TorqueText.heading(20)),
-      if (action != null)
-        InkWell(
-          onTap: action!.$2,
-          borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            child: Text(
-              action!.$1,
-              style: TorqueText.body(
-                13,
-                weight: FontWeight.w600,
-                color: TorqueColors.accent700,
-              ),
-            ),
-          ),
-        ),
+      Semantics(
+        header: true,
+        child: Text(title, style: TorqueText.heading(20)),
+      ),
+      if (action != null) TorqueLink(action!.$1, onTap: action!.$2),
     ],
   );
 }

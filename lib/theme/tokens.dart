@@ -7,6 +7,13 @@ abstract final class TorqueColors {
   static const text = Color(0xFF201E1D);
   static const accent = Color(0xFFC67139);
   static const accent2 = Color(0xFF7A8A5E);
+
+  /// Fills that carry text. [accent] and [accent2] give only 3:1 against cream
+  /// or white text, below the 4.5:1 WCAG AA needs for normal-size text, so
+  /// buttons, selected segments and labelled pins use these darker same-hue
+  /// versions. Decoration (dots, bars, circles) keeps the original brand colors.
+  static const accentFill = Color(0xFF92532A);
+  static const accent2Fill = Color(0xFF5C6847);
   static final divider = text.withValues(alpha: .16);
 
   static const neutral100 = Color(0xFFF9F4ED);

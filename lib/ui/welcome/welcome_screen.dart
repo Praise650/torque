@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../theme/torque_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/torque_button.dart';
+import '../../widgets/torque_icon.dart';
 
 /// First-run welcome. The design's "I already have an account" button is
 /// left out: there are no accounts or sync yet.
@@ -55,7 +55,13 @@ class WelcomeScreen extends StatelessWidget {
                               bottom: Radius.circular(40),
                             ),
                           ),
-                          child: const Center(child: Icon(LucideIcons.wrench, size: 48, color: TorqueColors.neutral600)),
+                          child: const Center(
+                            child: TorqueIcon(
+                              TorqueIcons.wrench,
+                              size: 48,
+                              color: TorqueColors.neutral600,
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 24),
                         const Spacer(),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../theme/torque_theme.dart';
 import '../../theme/tokens.dart';
@@ -7,14 +6,16 @@ import '../../widgets/torque_button.dart';
 import '../../widgets/torque_tag.dart';
 import 'booking_sheet.dart';
 import 'map_places.dart';
+import '../../widgets/torque_icon.dart';
+import 'map_surface.dart';
 
-const _userBlue = Color(0xFF3B82C4);
 const _sheetHeight = 372.0;
 
 /// Map tab: shops, dealers, bus stops and chargers with a detail sheet.
 ///
-/// The map surface is a placeholder (as in the design) until a map library is
-/// chosen; pins are laid out from [MapPlace.dx]/[MapPlace.dy].
+/// The map is MapLibre over OpenFreeMap tiles (no API key). Set [liveMap] to
+/// false for a static stand-in, used by widget tests where platform views do
+/// not run.
 class MapScreen extends StatefulWidget {
   const MapScreen({
     super.key,
@@ -22,6 +23,7 @@ class MapScreen extends StatefulWidget {
     this.bookingDaysFor,
     this.onConfirmBooking,
     this.onNavigate,
+    this.liveMap = true,
   });
 
   final List<MapPlace> places;
@@ -32,6 +34,9 @@ class MapScreen extends StatefulWidget {
   /// Called after the user confirms a slot in the booking sheet.
   final void Function(MapPlace place, BookingSlot slot)? onConfirmBooking;
   final ValueChanged<MapPlace>? onNavigate;
+
+  /// Whether to draw the real map or the static placeholder.
+  final bool liveMap;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -108,7 +113,8 @@ class _MapScreenState extends State<MapScreen> {
       children: [
         Positioned.fill(
           bottom: _sheetHeight,
-          child: _MapSurface(
+          child: MapSurface(
+            live: widget.liveMap,
             places: visible,
             selectedId: selected?.id,
             onSelect: (p) => setState(() => _selectedId = p.id),
@@ -163,198 +169,6 @@ class _MapScreenState extends State<MapScreen> {
   }
 }
 
-class _MapSurface extends StatelessWidget {
-  const _MapSurface({
-    required this.places,
-    required this.selectedId,
-    required this.onSelect,
-  });
-
-  final List<MapPlace> places;
-  final String? selectedId;
-  final ValueChanged<MapPlace> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) {
-        Widget at(double dx, double dy, Widget child) => Positioned(
-          left: dx * box.maxWidth,
-          top: dy * box.maxHeight,
-          child: FractionalTranslation(
-            translation: const Offset(-.5, -.5),
-            child: child,
-          ),
-        );
-        // Selected pin last so it draws on top.
-        final ordered = [
-          ...places.where((p) => p.id != selectedId),
-          ...places.where((p) => p.id == selectedId),
-        ];
-        return Stack(
-          clipBehavior: Clip.hardEdge,
-          children: [
-            const Positioned.fill(
-              child: CustomPaint(painter: _StripePainter()),
-            ),
-            Align(
-              alignment: const Alignment(0, -.45),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: TorqueColors.neutral100,
-                  borderRadius: BorderRadius.circular(TorqueRadius.pill),
-                ),
-                child: Text(
-                  'Map preview',
-                  style: TorqueText.mono.copyWith(
-                    fontSize: 12,
-                    color: TorqueColors.neutral700,
-                  ),
-                ),
-              ),
-            ),
-            at(.46, .5, const _UserDot()),
-            for (final p in ordered)
-              at(
-                p.dx,
-                p.dy,
-                _Pin(
-                  place: p,
-                  selected: p.id == selectedId,
-                  onTap: () => onSelect(p),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// Diagonal stripes, the design's stand-in for map tiles.
-class _StripePainter extends CustomPainter {
-  const _StripePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = TorqueColors.neutral200,
-    );
-    final stripe = Paint()..color = TorqueColors.neutral300;
-    const step = 24.0 * 1.4142;
-    for (var x = -size.height; x < size.width; x += step) {
-      final path = Path()
-        ..moveTo(x, size.height)
-        ..lineTo(x + size.height, 0)
-        ..lineTo(x + size.height + step / 2, 0)
-        ..lineTo(x + step / 2, size.height)
-        ..close();
-      canvas.drawPath(path, stripe);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_StripePainter old) => false;
-}
-
-class _UserDot extends StatelessWidget {
-  const _UserDot();
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Your location',
-    child: Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        color: _userBlue,
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 4),
-        boxShadow: TorqueShadows.md,
-      ),
-    ),
-  );
-}
-
-class _Pin extends StatelessWidget {
-  const _Pin({
-    required this.place,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final MapPlace place;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isStop = place.kind == PlaceKind.busStop;
-    final bg = switch (place.kind) {
-      PlaceKind.service => TorqueColors.accent,
-      PlaceKind.dealer => TorqueColors.text,
-      PlaceKind.busStop => TorqueColors.accent2,
-      PlaceKind.evCharging => TorqueColors.accent2_700,
-    };
-    final fg = isStop ? Colors.white : TorqueColors.bg;
-    final ring = selected
-        ? Border.all(color: TorqueColors.bg, width: 2.5)
-        : null;
-    final label = TorqueText.body(
-      isStop ? 11 : 12,
-      weight: FontWeight.w700,
-      color: fg,
-      height: 1.2,
-    );
-
-    return Semantics(
-      button: true,
-      selected: selected,
-      excludeSemantics: true,
-      label: isStop ? 'Bus stop ${place.name}' : place.name,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedScale(
-          scale: selected ? 1.08 : 1,
-          duration: const Duration(milliseconds: 120),
-          child: isStop
-              ? Container(
-                  width: 30,
-                  height: 30,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: bg,
-                    shape: BoxShape.circle,
-                    border: ring,
-                    boxShadow: TorqueShadows.md,
-                  ),
-                  child: Text(place.markerLabel, style: label),
-                )
-              : Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: bg,
-                    borderRadius: BorderRadius.circular(TorqueRadius.pill),
-                    border: ring,
-                    boxShadow: TorqueShadows.md,
-                  ),
-                  child: Text(place.markerLabel, style: label),
-                ),
-        ),
-      ),
-    );
-  }
-}
-
 class _SearchField extends StatelessWidget {
   const _SearchField({required this.onChanged});
 
@@ -372,22 +186,38 @@ class _SearchField extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(LucideIcons.search, size: 18, color: TorqueColors.neutral700),
+          TorqueIcon(
+            TorqueIcons.search,
+            size: 18,
+            color: TorqueColors.neutral700,
+          ),
           const SizedBox(width: 10),
           Expanded(
-            child: TextField(
-              onChanged: onChanged,
-              textInputAction: TextInputAction.search,
-              style: TorqueText.body(15),
-              cursorColor: TorqueColors.accent,
-              decoration: InputDecoration(
-                isCollapsed: true,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                filled: false,
-                hintText: 'Search shops, bus stops, places',
-                hintStyle: TorqueText.body(15, color: TorqueColors.neutral700),
+            child: SizedBox(
+              height: 50,
+              child: Center(
+                child: TextField(
+                  // Fill the 50 px row so the whole field is the tap target.
+                  expands: true,
+                  maxLines: null,
+                  textAlignVertical: TextAlignVertical.center,
+                  onChanged: onChanged,
+                  textInputAction: TextInputAction.search,
+                  style: TorqueText.body(15),
+                  cursorColor: TorqueColors.accent,
+                  decoration: InputDecoration(
+                    isCollapsed: true,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                    hintText: 'Search shops, bus stops, places',
+                    hintStyle: TorqueText.body(
+                      15,
+                      color: TorqueColors.neutral700,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -577,7 +407,7 @@ class _PlaceDetails extends StatelessWidget {
               const Spacer(),
             if (place.isBookable) const SizedBox(width: 8),
             TorqueIconButton(
-              icon: LucideIcons.navigation,
+              icon: TorqueIcons.navigation,
               size: 50,
               tooltip: 'Navigate',
               onPressed: onNavigate == null ? null : () => onNavigate!(place),
@@ -610,11 +440,11 @@ class _TransitCard extends StatelessWidget {
             height: 36,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: TorqueColors.accent2,
+              color: TorqueColors.accent2Fill,
               shape: BoxShape.circle,
             ),
             child: Text(
-              hint.route,
+              hint.badge,
               style: TorqueText.body(
                 13,
                 weight: FontWeight.w700,
@@ -638,8 +468,7 @@ class _TransitCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${hint.stopName} stop · ${hint.walkMeters} m walk · '
-                  'Bus ${hint.route} every ${hint.everyMinutes} min',
+                  hint.summary,
                   style: TorqueText.body(
                     12,
                     color: TorqueColors.accent2_800,

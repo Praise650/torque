@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/torque_theme.dart';
 import '../theme/tokens.dart';
+import 'torque_icon.dart';
 
 enum TorqueButtonKind { primary, secondary, ghost }
 
@@ -21,7 +22,7 @@ class TorqueButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final TorqueButtonKind kind;
-  final IconData? icon;
+  final TorqueIconData? icon;
   final double height;
   final double fontSize;
   final bool expand;
@@ -31,7 +32,7 @@ class TorqueButton extends StatelessWidget {
     final fg = switch (kind) {
       TorqueButtonKind.primary => TorqueColors.bg,
       TorqueButtonKind.secondary => TorqueColors.text,
-      TorqueButtonKind.ghost => TorqueColors.accent,
+      TorqueButtonKind.ghost => TorqueColors.accent700,
     };
     final style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(expand ? double.infinity : 0, height)),
@@ -46,18 +47,23 @@ class TorqueButton extends StatelessWidget {
       textStyle: WidgetStatePropertyAll(TorqueText.heading(fontSize, color: fg)),
       backgroundColor: WidgetStateProperty.resolveWith((s) {
         if (kind != TorqueButtonKind.primary) return Colors.transparent;
-        if (s.contains(WidgetState.pressed)) return TorqueColors.accent600;
-        return TorqueColors.accent;
+        if (s.contains(WidgetState.pressed)) return TorqueColors.accent700;
+        return TorqueColors.accentFill;
       }),
       overlayColor: WidgetStatePropertyAll(
-        (kind == TorqueButtonKind.primary ? TorqueColors.bg : TorqueColors.accent)
+        (kind == TorqueButtonKind.primary
+                ? TorqueColors.bg
+                : TorqueColors.accent700)
             .withValues(alpha: .10),
       ),
     );
     final child = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 6)],
+        if (icon != null) ...[
+          TorqueIcon(icon!, size: 20),
+          const SizedBox(width: 6),
+        ],
         Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
       ],
     );
@@ -65,19 +71,19 @@ class TorqueButton extends StatelessWidget {
   }
 }
 
-/// Circular icon button (44px by default).
+/// Circular icon button (48px by default, the minimum comfortable tap target).
 class TorqueIconButton extends StatelessWidget {
   const TorqueIconButton({
     super.key,
     required this.icon,
     required this.onPressed,
     this.primary = false,
-    this.size = 44,
+    this.size = 48,
     this.showDot = false,
     this.tooltip,
   });
 
-  final IconData icon;
+  final TorqueIconData icon;
   final VoidCallback? onPressed;
   final bool primary;
   final double size;
@@ -90,14 +96,18 @@ class TorqueIconButton extends StatelessWidget {
       width: size,
       height: size,
       child: Material(
-        color: primary ? TorqueColors.accent : Colors.transparent,
+        color: primary ? TorqueColors.accentFill : Colors.transparent,
         shape: CircleBorder(
           side: primary ? BorderSide.none : BorderSide(color: TorqueColors.divider),
         ),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
-          child: Icon(icon, size: 20, color: primary ? TorqueColors.bg : TorqueColors.text),
+          child: TorqueIcon(
+            icon,
+            size: 20,
+            color: primary ? TorqueColors.bg : TorqueColors.text,
+          ),
         ),
       ),
     );

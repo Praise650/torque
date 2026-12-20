@@ -15,18 +15,36 @@ extension PlaceKindLabel on PlaceKind {
 class TransitHint extends Equatable {
   const TransitHint({
     required this.stopId,
-    required this.route,
+    this.route,
     required this.stopName,
     required this.walkMeters,
-    required this.everyMinutes,
+    this.everyMinutes,
   });
 
   /// The bus-stop [MapPlace] this hint points at.
   final String stopId;
-  final String route;
+
+  /// Route number(s), e.g. "14" or "14, 6"; null when unknown.
+  final String? route;
   final String stopName;
+
+  /// Straight-line distance, rounded; a walk is a bit longer.
   final int walkMeters;
-  final int everyMinutes;
+
+  /// Null when no timetable is available (OpenStreetMap has none).
+  final int? everyMinutes;
+
+  /// Short text for the round badge: the first route if it fits, else a dot.
+  String get badge {
+    final first = route?.split(',').first.trim() ?? '';
+    return first.isNotEmpty && first.length <= 3 ? first : '•';
+  }
+
+  /// "Elm & 3rd stop · 180 m walk · Bus 14 every 12 min", leaving out unknowns.
+  String get summary =>
+      '$stopName stop · $walkMeters m walk'
+      "${route == null ? '' : ' · Bus $route'}"
+      "${everyMinutes == null ? '' : ' every $everyMinutes min'}";
 
   @override
   List<Object?> get props => [
@@ -38,8 +56,7 @@ class TransitHint extends Equatable {
   ];
 }
 
-/// A pin on the map. [dx]/[dy] are 0..1 positions inside the visible map area
-/// until a real map SDK supplies coordinates.
+/// A pin on the map at [lat]/[lng] (WGS84 degrees).
 class MapPlace extends Equatable {
   const MapPlace({
     required this.id,
@@ -47,8 +64,8 @@ class MapPlace extends Equatable {
     required this.name,
     required this.markerLabel,
     required this.subtitle,
-    required this.dx,
-    required this.dy,
+    required this.lat,
+    required this.lng,
     this.openNote,
     this.chips = const [],
     this.transit,
@@ -62,8 +79,8 @@ class MapPlace extends Equatable {
   /// Text on the map pill (or the route number for a bus stop).
   final String markerLabel;
   final String subtitle;
-  final double dx;
-  final double dy;
+  final double lat;
+  final double lng;
   final String? openNote;
   final List<String> chips;
   final TransitHint? transit;
@@ -87,8 +104,8 @@ class MapPlace extends Equatable {
     name,
     markerLabel,
     subtitle,
-    dx,
-    dy,
+    lat,
+    lng,
     openNote,
     chips,
     transit,
@@ -96,7 +113,8 @@ class MapPlace extends Equatable {
   ];
 }
 
-/// Sample places from the design mock (all fictional).
+/// Sample places from the design mock (all fictional, placed in Portland, OR
+/// so the sample map has somewhere real to show).
 const sampleMapPlaces = [
   MapPlace(
     id: 'apex',
@@ -104,8 +122,8 @@ const sampleMapPlaces = [
     name: 'Apex Auto Service',
     markerLabel: 'Apex Auto · 4.8',
     subtitle: 'Independent · Japanese specialist · 1.2 mi',
-    dx: .22,
-    dy: .36,
+    lat: 45.5205,
+    lng: -122.6850,
     openNote: 'Open til 6',
     chips: ['Brake fluid \$89', 'Next slot Thu 8:00'],
     nextSlot: 'Thu 8:00',
@@ -123,8 +141,8 @@ const sampleMapPlaces = [
     name: 'Mazda dealer',
     markerLabel: 'Mazda dealer',
     subtitle: 'Franchise dealer · Recalls and warranty · 3.4 mi',
-    dx: .62,
-    dy: .63,
+    lat: 45.5050,
+    lng: -122.6500,
     openNote: 'Open til 7',
     chips: ['Recall check free'],
     nextSlot: 'Fri 9:30',
@@ -135,8 +153,8 @@ const sampleMapPlaces = [
     name: 'Elm & 3rd',
     markerLabel: '14',
     subtitle: 'Bus 14 · every 12 min · 180 m from Apex Auto',
-    dx: .76,
-    dy: .44,
+    lat: 45.5215,
+    lng: -122.6820,
   ),
   MapPlace(
     id: 'ev-1',
@@ -144,8 +162,8 @@ const sampleMapPlaces = [
     name: 'Riverside Chargers',
     markerLabel: 'EV · 4 free',
     subtitle: 'DC fast · 150 kW · 2.1 mi',
-    dx: .38,
-    dy: .78,
+    lat: 45.5120,
+    lng: -122.6700,
     openNote: 'Open 24 h',
   ),
 ];

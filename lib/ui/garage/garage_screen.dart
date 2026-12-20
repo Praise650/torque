@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../shell/app_shell.dart';
 import '../../state/garage_cubit.dart';
@@ -14,6 +13,8 @@ import '../../widgets/torque_tag.dart';
 import '../add_vehicle/add_vehicle_page.dart';
 import '../format.dart';
 import 'garage_view_model.dart';
+import '../../widgets/torque_icon.dart';
+import '../../widgets/torque_link.dart';
 
 /// Garage (home): connects the cubits to [GarageView].
 class GarageScreen extends StatelessWidget {
@@ -129,7 +130,7 @@ class _TopBar extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         TorqueIconButton(
-          icon: LucideIcons.bell,
+          icon: TorqueIcons.bell,
           onPressed: onBell,
           showDot: model.hasAlerts,
           tooltip: model.hasAlerts ? 'Alerts (unread)' : 'Alerts',
@@ -320,8 +321,15 @@ class _RecallBanner extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: const BoxDecoration(color: TorqueColors.accent, shape: BoxShape.circle),
-            child: const Icon(LucideIcons.triangleAlert, size: 20, color: TorqueColors.bg),
+            decoration: const BoxDecoration(
+              color: TorqueColors.accent,
+              shape: BoxShape.circle,
+            ),
+            child: const TorqueIcon(
+              TorqueIcons.triangleAlert,
+              size: 20,
+              color: TorqueColors.bg,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -339,7 +347,11 @@ class _RecallBanner extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(LucideIcons.chevronRight, size: 20, color: TorqueColors.accent800),
+          const TorqueIcon(
+            TorqueIcons.chevronRight,
+            size: 20,
+            color: TorqueColors.accent800,
+          ),
         ],
       ),
     );
@@ -354,22 +366,13 @@ class _NextUpHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text('Next up', style: TorqueText.heading(20)),
-        InkWell(
-          onTap: onSchedule,
-          borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            child: Text(
-              'Schedule',
-              style: TorqueText.body(13, weight: FontWeight.w600, color: TorqueColors.accent700),
-            ),
-          ),
+        Semantics(
+          header: true,
+          child: Text('Next up', style: TorqueText.heading(20)),
         ),
+        TorqueLink('Schedule', onTap: onSchedule),
       ],
     );
   }

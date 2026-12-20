@@ -134,9 +134,59 @@ class ScheduleCubit extends Cubit<ScheduleState> {
   late final StreamSubscription<Object?> _sub;
   StreamSubscription<ScheduleState>? _inner;
 
+  ServiceLogEntry? _draft(
+    List<String> itemIds, {
+    int? mileage,
+    DateTime? date,
+    int? costCents,
+    String? shop,
+    String? notes,
+    List<String> receiptPaths = const [],
+  }) {
+    final vehicle = _garage.state.selected;
+    if (vehicle == null) return null;
+    final when = date ?? _now();
+    return ServiceLogEntry(
+      id: 'log-${when.microsecondsSinceEpoch}',
+      vehicleId: vehicle.id,
+      date: when,
+      mileage: mileage ?? vehicle.odometerMiles,
+      serviceItemIds: itemIds,
+      costCents: costCents,
+      shop: shop,
+      notes: notes,
+      receiptPaths: receiptPaths,
+    );
+  }
+
+  /// Runs the log checks (see `verifyServiceLog`) without saving, so the form
+  /// can show what it found before the user commits. Empty when all is well.
+  List<Finding> verifyLog(
+    List<String> itemIds, {
+    int? mileage,
+    DateTime? date,
+    int? costCents,
+  }) {
+    final vehicle = _garage.state.selected;
+    final entry = _draft(itemIds, mileage: mileage, date: date, costCents: costCents);
+    if (vehicle == null || entry == null) return const [];
+    return verifyServiceLog(
+      entry: entry,
+      vehicle: vehicle,
+      log: state.history,
+      itemNames: {for (final e in state.entries) e.item.id: e.item.name},
+      now: _now(),
+    );
+  }
+
   /// Logs [itemIds] as done on the selected vehicle. Returns parts that ran
   /// out as a result (restock prompts). Raises the odometer if [mileage] is
   /// above the current reading.
+  ///
+  /// Throws [VerificationException] for an entry the checks block, or one they
+  /// only warn about when [acknowledgedWarnings] is false. Forms call
+  /// [verifyLog] first and ask the user, so this is the backstop for any
+  /// other caller.
   Future<List<Part>> logService(
     List<String> itemIds, {
     int? mileage,
@@ -145,24 +195,26 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     String? shop,
     String? notes,
     List<String> receiptPaths = const [],
+    bool acknowledgedWarnings = false,
   }) async {
     final vehicle = _garage.state.selected;
-    if (vehicle == null) return const [];
-    final when = date ?? _now();
-    final miles = mileage ?? vehicle.odometerMiles;
-    final depleted = await _services.logService(ServiceLogEntry(
-      id: 'log-${when.microsecondsSinceEpoch}',
-      vehicleId: vehicle.id,
-      date: when,
-      mileage: miles,
-      serviceItemIds: itemIds,
+    final entry = _draft(
+      itemIds,
+      mileage: mileage,
+      date: date,
       costCents: costCents,
       shop: shop,
       notes: notes,
       receiptPaths: receiptPaths,
-    ));
-    if (miles > vehicle.odometerMiles) {
-      await _garage.recordOdometer(vehicle.id, miles, OdometerSource.manual);
+    );
+    if (vehicle == null || entry == null) return const [];
+    final findings = verifyLog(itemIds, mileage: mileage, date: date, costCents: costCents);
+    if (findings.blocked || (findings.isNotEmpty && !acknowledgedWarnings)) {
+      throw VerificationException(findings);
+    }
+    final depleted = await _services.logService(entry);
+    if (entry.mileage > vehicle.odometerMiles) {
+      await _garage.recordOdometer(vehicle.id, entry.mileage, OdometerSource.manual);
     }
     return depleted;
   }
