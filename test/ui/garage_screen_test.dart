@@ -39,7 +39,7 @@ void main() {
 
     expect(find.text('41,200'), findsOneWidget);
     expect(find.text('2020 Mazda MX-5 RF · Grand Touring'), findsOneWidget);
-    expect(find.text('Open recall · NHTSA 24V-118'), findsOneWidget);
+    expect(find.text('Model recall · NHTSA 24V-118'), findsOneWidget);
     expect(find.text('Overdue'), findsOneWidget);
 
     await t.tap(find.text('Ioniq 5'));

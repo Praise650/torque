@@ -204,9 +204,25 @@ class Recalls extends Table {
   TextColumn get summary => text()();
   TextColumn get status => textEnum<RecallStatus>()();
   DateTimeColumn get reportedOn => dateTime().nullable()();
+  TextColumn get component => text().nullable()();
+  TextColumn get consequence => text().nullable()();
+  TextColumn get remedy => text().nullable()();
+  BoolColumn get parkIt => boolean().withDefault(const Constant(false))();
+  BoolColumn get parkOutside => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {campaignId, vehicleId};
+}
+
+/// When each vehicle's recalls were last looked up successfully.
+@DataClassName('RecallCheckRow')
+class RecallChecks extends Table {
+  TextColumn get vehicleId =>
+      text().references(Vehicles, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get checkedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {vehicleId};
 }
 
 /// Steps, torque specs, tools, part ids and fitment are read as a unit and

@@ -32,3 +32,13 @@ ReminderText reminderCopy(PlannedReminder r, {required Units units, required Rem
       );
   }
 }
+
+/// Notification for campaigns that appeared since the last check.
+ReminderText recallCopy(Vehicle vehicle, List<Recall> found) {
+  final first = found.reduce((a, b) => Recall.compare(a, b) <= 0 ? a : b);
+  final title = found.length == 1 ? 'New recall' : '${found.length} new recalls';
+  final detail = first.parkIt
+      ? 'NHTSA advises not driving affected vehicles.'
+      : first.component ?? first.summary;
+  return (title: '$title for ${vehicle.year} ${vehicle.make} ${vehicle.model}', body: detail);
+}

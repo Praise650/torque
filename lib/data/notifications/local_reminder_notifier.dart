@@ -25,7 +25,7 @@ class LocalReminderNotifier implements ReminderNotifier {
     android: AndroidNotificationDetails(
       'service_reminders',
       'Service reminders',
-      channelDescription: 'When a maintenance item is due soon or overdue',
+      channelDescription: 'Maintenance due soon or overdue, and new recalls',
       importance: Importance.high,
       priority: Priority.high,
     ),
@@ -90,6 +90,7 @@ class LocalReminderNotifier implements ReminderNotifier {
   Future<void> cancelPending() async {
     if (!_ready) return;
     for (final p in await _plugin.pendingNotificationRequests()) {
+      if (p.payload?.endsWith('|$recallPayloadItem') ?? false) continue;
       await _plugin.cancel(id: p.id);
     }
   }

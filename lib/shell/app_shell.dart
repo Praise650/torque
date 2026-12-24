@@ -37,7 +37,12 @@ const _destinations = [
 
 /// Five-tab shell. Cupertino-style bar on iOS, Material 3 bar on Android.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, this.pages = const {}, this.fabs = const {}, this.navigation});
+  const AppShell({
+    super.key,
+    this.pages = const {},
+    this.fabs = const {},
+    this.navigation,
+  });
 
   /// Real pages by tab; tabs not listed show a placeholder.
   final Map<ShellTab, Widget> pages;
@@ -59,7 +64,9 @@ class _AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
-    _navSub = widget.navigation?.listen((tab) => setState(() => _index = tab.index));
+    _navSub = widget.navigation?.listen(
+      (tab) => setState(() => _index = tab.index),
+    );
   }
 
   @override
@@ -86,7 +93,8 @@ class _AppShellState extends State<AppShell> {
       ),
       // Nudged from the Material default (16) to the design's 20 from the right
       // and 24 above the bar.
-      floatingActionButton: isIOS || widget.fabs[ShellTab.values[_index]] == null
+      floatingActionButton:
+          isIOS || widget.fabs[ShellTab.values[_index]] == null
           ? null
           : Padding(
               padding: const EdgeInsets.only(right: 4, bottom: 8),
@@ -131,20 +139,26 @@ class _AppShellState extends State<AppShell> {
         surfaceTintColor: Colors.transparent,
         indicatorColor: TorqueColors.accent200,
         indicatorShape: const StadiumBorder(),
-        labelTextStyle: WidgetStateProperty.resolveWith((s) => TorqueText.body(
-              11,
-              weight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w600,
-              color: s.contains(WidgetState.selected)
-                  ? TorqueColors.accent700
-                  : TorqueColors.neutral700,
-              height: 1.2,
-            )),
-        iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
-              size: 22,
-              color: s.contains(WidgetState.selected)
-                  ? TorqueColors.accent700
-                  : TorqueColors.neutral700,
-            )),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (s) => TorqueText.body(
+            11,
+            weight: s.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w600,
+            color: s.contains(WidgetState.selected)
+                ? TorqueColors.accent700
+                : TorqueColors.neutral700,
+            height: 1.2,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (s) => IconThemeData(
+            size: 22,
+            color: s.contains(WidgetState.selected)
+                ? TorqueColors.accent700
+                : TorqueColors.neutral700,
+          ),
+        ),
       ),
       child: NavigationBar(
         selectedIndex: _index,
@@ -159,7 +173,11 @@ class _AppShellState extends State<AppShell> {
 }
 
 class _IosTab extends StatelessWidget {
-  const _IosTab({required this.dest, required this.active, required this.onTap});
+  const _IosTab({
+    required this.dest,
+    required this.active,
+    required this.onTap,
+  });
 
   final _Dest dest;
   final bool active;
@@ -201,7 +219,6 @@ class _Placeholder extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: Text(title, style: TorqueText.heading(30)),
-      );
+  Widget build(BuildContext context) =>
+      Center(child: Text(title, style: TorqueText.heading(30)));
 }

@@ -57,8 +57,19 @@ abstract interface class RecallRepository {
   /// Open and resolved recalls for the vehicle.
   Stream<List<Recall>> watch(String vehicleId);
 
-  /// Replaces the stored recalls with the latest lookup result.
+  /// Replaces the stored recalls outright.
   Future<void> replaceForVehicle(String vehicleId, List<Recall> recalls);
+
+  /// Stores a successful lookup made at [at]: adds and updates campaigns,
+  /// keeps the ones already marked done, and removes none (the source answers
+  /// "nothing found" in cases that don't mean a recall went away). Returns the
+  /// campaigns not stored before.
+  Future<List<Recall>> saveLookup(String vehicleId, List<Recall> found, {required DateTime at});
+
+  /// Time of the last successful lookup, by vehicle id.
+  Stream<Map<String, DateTime>> watchCheckedAt();
+
+  Future<void> setStatus(String vehicleId, String campaignId, RecallStatus status);
 }
 
 abstract interface class GuideRepository {

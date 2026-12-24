@@ -79,7 +79,7 @@ class WelcomeScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 14),
                               Text(
-                                'Track service by distance and time, get recall notices by VIN, and keep your parts shelf in sync.',
+                                'Track service by distance and time, see recalls for your model, and keep your parts shelf in sync.',
                                 style: TorqueText.body(15, color: TorqueColors.neutral800, height: 1.4),
                               ),
                               const SizedBox(height: 20),

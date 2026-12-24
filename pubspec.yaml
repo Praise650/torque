@@ -46,6 +46,16 @@ dependencies:
   flutter_local_notifications: ^20.1.0
   timezone: ^0.10.1
   flutter_timezone: ^5.1.1
+  flutter_svg: ^2.3.0
+  maplibre: 0.3.3+2
+  pdf: ^3.12.0
+  share_plus: ^12.0.2
+
+dependency_overrides:
+  # image 4.11.0 (pulled in by pdf) calls an archive API that the newest archive
+  # for this SDK, 4.0.9, lacks, so it does not compile. Drop after a Flutter
+  # upgrade.
+  image: 4.9.2
 
 dev_dependencies:
   flutter_test:
@@ -71,6 +81,12 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/icons/
+    # Figtree and Caprasimo (SIL OFL, licenses alongside). google_fonts finds
+    # these by file name, so the app never fetches fonts at runtime.
+    - assets/fonts/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

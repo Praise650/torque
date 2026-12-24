@@ -6135,6 +6135,65 @@ class $RecallsTable extends Recalls with TableInfo<$RecallsTable, RecallRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _componentMeta = const VerificationMeta(
+    'component',
+  );
+  @override
+  late final GeneratedColumn<String> component = GeneratedColumn<String>(
+    'component',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _consequenceMeta = const VerificationMeta(
+    'consequence',
+  );
+  @override
+  late final GeneratedColumn<String> consequence = GeneratedColumn<String>(
+    'consequence',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remedyMeta = const VerificationMeta('remedy');
+  @override
+  late final GeneratedColumn<String> remedy = GeneratedColumn<String>(
+    'remedy',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _parkItMeta = const VerificationMeta('parkIt');
+  @override
+  late final GeneratedColumn<bool> parkIt = GeneratedColumn<bool>(
+    'park_it',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("park_it" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _parkOutsideMeta = const VerificationMeta(
+    'parkOutside',
+  );
+  @override
+  late final GeneratedColumn<bool> parkOutside = GeneratedColumn<bool>(
+    'park_outside',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("park_outside" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     campaignId,
@@ -6142,6 +6201,11 @@ class $RecallsTable extends Recalls with TableInfo<$RecallsTable, RecallRow> {
     summary,
     status,
     reportedOn,
+    component,
+    consequence,
+    remedy,
+    parkIt,
+    parkOutside,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6185,6 +6249,42 @@ class $RecallsTable extends Recalls with TableInfo<$RecallsTable, RecallRow> {
         reportedOn.isAcceptableOrUnknown(data['reported_on']!, _reportedOnMeta),
       );
     }
+    if (data.containsKey('component')) {
+      context.handle(
+        _componentMeta,
+        component.isAcceptableOrUnknown(data['component']!, _componentMeta),
+      );
+    }
+    if (data.containsKey('consequence')) {
+      context.handle(
+        _consequenceMeta,
+        consequence.isAcceptableOrUnknown(
+          data['consequence']!,
+          _consequenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('remedy')) {
+      context.handle(
+        _remedyMeta,
+        remedy.isAcceptableOrUnknown(data['remedy']!, _remedyMeta),
+      );
+    }
+    if (data.containsKey('park_it')) {
+      context.handle(
+        _parkItMeta,
+        parkIt.isAcceptableOrUnknown(data['park_it']!, _parkItMeta),
+      );
+    }
+    if (data.containsKey('park_outside')) {
+      context.handle(
+        _parkOutsideMeta,
+        parkOutside.isAcceptableOrUnknown(
+          data['park_outside']!,
+          _parkOutsideMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -6216,6 +6316,26 @@ class $RecallsTable extends Recalls with TableInfo<$RecallsTable, RecallRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}reported_on'],
       ),
+      component: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}component'],
+      ),
+      consequence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}consequence'],
+      ),
+      remedy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remedy'],
+      ),
+      parkIt: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}park_it'],
+      )!,
+      parkOutside: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}park_outside'],
+      )!,
     );
   }
 
@@ -6234,12 +6354,22 @@ class RecallRow extends DataClass implements Insertable<RecallRow> {
   final String summary;
   final RecallStatus status;
   final DateTime? reportedOn;
+  final String? component;
+  final String? consequence;
+  final String? remedy;
+  final bool parkIt;
+  final bool parkOutside;
   const RecallRow({
     required this.campaignId,
     required this.vehicleId,
     required this.summary,
     required this.status,
     this.reportedOn,
+    this.component,
+    this.consequence,
+    this.remedy,
+    required this.parkIt,
+    required this.parkOutside,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6255,6 +6385,17 @@ class RecallRow extends DataClass implements Insertable<RecallRow> {
     if (!nullToAbsent || reportedOn != null) {
       map['reported_on'] = Variable<DateTime>(reportedOn);
     }
+    if (!nullToAbsent || component != null) {
+      map['component'] = Variable<String>(component);
+    }
+    if (!nullToAbsent || consequence != null) {
+      map['consequence'] = Variable<String>(consequence);
+    }
+    if (!nullToAbsent || remedy != null) {
+      map['remedy'] = Variable<String>(remedy);
+    }
+    map['park_it'] = Variable<bool>(parkIt);
+    map['park_outside'] = Variable<bool>(parkOutside);
     return map;
   }
 
@@ -6267,6 +6408,17 @@ class RecallRow extends DataClass implements Insertable<RecallRow> {
       reportedOn: reportedOn == null && nullToAbsent
           ? const Value.absent()
           : Value(reportedOn),
+      component: component == null && nullToAbsent
+          ? const Value.absent()
+          : Value(component),
+      consequence: consequence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(consequence),
+      remedy: remedy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remedy),
+      parkIt: Value(parkIt),
+      parkOutside: Value(parkOutside),
     );
   }
 
@@ -6283,6 +6435,11 @@ class RecallRow extends DataClass implements Insertable<RecallRow> {
         serializer.fromJson<String>(json['status']),
       ),
       reportedOn: serializer.fromJson<DateTime?>(json['reportedOn']),
+      component: serializer.fromJson<String?>(json['component']),
+      consequence: serializer.fromJson<String?>(json['consequence']),
+      remedy: serializer.fromJson<String?>(json['remedy']),
+      parkIt: serializer.fromJson<bool>(json['parkIt']),
+      parkOutside: serializer.fromJson<bool>(json['parkOutside']),
     );
   }
   @override
@@ -6296,6 +6453,11 @@ class RecallRow extends DataClass implements Insertable<RecallRow> {
         $RecallsTable.$converterstatus.toJson(status),
       ),
       'reportedOn': serializer.toJson<DateTime?>(reportedOn),
+      'component': serializer.toJson<String?>(component),
+      'consequence': serializer.toJson<String?>(consequence),
+      'remedy': serializer.toJson<String?>(remedy),
+      'parkIt': serializer.toJson<bool>(parkIt),
+      'parkOutside': serializer.toJson<bool>(parkOutside),
     };
   }
 
@@ -6305,12 +6467,22 @@ class RecallRow extends DataClass implements Insertable<RecallRow> {
     String? summary,
     RecallStatus? status,
     Value<DateTime?> reportedOn = const Value.absent(),
+    Value<String?> component = const Value.absent(),
+    Value<String?> consequence = const Value.absent(),
+    Value<String?> remedy = const Value.absent(),
+    bool? parkIt,
+    bool? parkOutside,
   }) => RecallRow(
     campaignId: campaignId ?? this.campaignId,
     vehicleId: vehicleId ?? this.vehicleId,
     summary: summary ?? this.summary,
     status: status ?? this.status,
     reportedOn: reportedOn.present ? reportedOn.value : this.reportedOn,
+    component: component.present ? component.value : this.component,
+    consequence: consequence.present ? consequence.value : this.consequence,
+    remedy: remedy.present ? remedy.value : this.remedy,
+    parkIt: parkIt ?? this.parkIt,
+    parkOutside: parkOutside ?? this.parkOutside,
   );
   RecallRow copyWithCompanion(RecallsCompanion data) {
     return RecallRow(
@@ -6323,6 +6495,15 @@ class RecallRow extends DataClass implements Insertable<RecallRow> {
       reportedOn: data.reportedOn.present
           ? data.reportedOn.value
           : this.reportedOn,
+      component: data.component.present ? data.component.value : this.component,
+      consequence: data.consequence.present
+          ? data.consequence.value
+          : this.consequence,
+      remedy: data.remedy.present ? data.remedy.value : this.remedy,
+      parkIt: data.parkIt.present ? data.parkIt.value : this.parkIt,
+      parkOutside: data.parkOutside.present
+          ? data.parkOutside.value
+          : this.parkOutside,
     );
   }
 
@@ -6333,14 +6514,29 @@ class RecallRow extends DataClass implements Insertable<RecallRow> {
           ..write('vehicleId: $vehicleId, ')
           ..write('summary: $summary, ')
           ..write('status: $status, ')
-          ..write('reportedOn: $reportedOn')
+          ..write('reportedOn: $reportedOn, ')
+          ..write('component: $component, ')
+          ..write('consequence: $consequence, ')
+          ..write('remedy: $remedy, ')
+          ..write('parkIt: $parkIt, ')
+          ..write('parkOutside: $parkOutside')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(campaignId, vehicleId, summary, status, reportedOn);
+  int get hashCode => Object.hash(
+    campaignId,
+    vehicleId,
+    summary,
+    status,
+    reportedOn,
+    component,
+    consequence,
+    remedy,
+    parkIt,
+    parkOutside,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6349,7 +6545,12 @@ class RecallRow extends DataClass implements Insertable<RecallRow> {
           other.vehicleId == this.vehicleId &&
           other.summary == this.summary &&
           other.status == this.status &&
-          other.reportedOn == this.reportedOn);
+          other.reportedOn == this.reportedOn &&
+          other.component == this.component &&
+          other.consequence == this.consequence &&
+          other.remedy == this.remedy &&
+          other.parkIt == this.parkIt &&
+          other.parkOutside == this.parkOutside);
 }
 
 class RecallsCompanion extends UpdateCompanion<RecallRow> {
@@ -6358,6 +6559,11 @@ class RecallsCompanion extends UpdateCompanion<RecallRow> {
   final Value<String> summary;
   final Value<RecallStatus> status;
   final Value<DateTime?> reportedOn;
+  final Value<String?> component;
+  final Value<String?> consequence;
+  final Value<String?> remedy;
+  final Value<bool> parkIt;
+  final Value<bool> parkOutside;
   final Value<int> rowid;
   const RecallsCompanion({
     this.campaignId = const Value.absent(),
@@ -6365,6 +6571,11 @@ class RecallsCompanion extends UpdateCompanion<RecallRow> {
     this.summary = const Value.absent(),
     this.status = const Value.absent(),
     this.reportedOn = const Value.absent(),
+    this.component = const Value.absent(),
+    this.consequence = const Value.absent(),
+    this.remedy = const Value.absent(),
+    this.parkIt = const Value.absent(),
+    this.parkOutside = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RecallsCompanion.insert({
@@ -6373,6 +6584,11 @@ class RecallsCompanion extends UpdateCompanion<RecallRow> {
     required String summary,
     required RecallStatus status,
     this.reportedOn = const Value.absent(),
+    this.component = const Value.absent(),
+    this.consequence = const Value.absent(),
+    this.remedy = const Value.absent(),
+    this.parkIt = const Value.absent(),
+    this.parkOutside = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : campaignId = Value(campaignId),
        vehicleId = Value(vehicleId),
@@ -6384,6 +6600,11 @@ class RecallsCompanion extends UpdateCompanion<RecallRow> {
     Expression<String>? summary,
     Expression<String>? status,
     Expression<DateTime>? reportedOn,
+    Expression<String>? component,
+    Expression<String>? consequence,
+    Expression<String>? remedy,
+    Expression<bool>? parkIt,
+    Expression<bool>? parkOutside,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6392,6 +6613,11 @@ class RecallsCompanion extends UpdateCompanion<RecallRow> {
       if (summary != null) 'summary': summary,
       if (status != null) 'status': status,
       if (reportedOn != null) 'reported_on': reportedOn,
+      if (component != null) 'component': component,
+      if (consequence != null) 'consequence': consequence,
+      if (remedy != null) 'remedy': remedy,
+      if (parkIt != null) 'park_it': parkIt,
+      if (parkOutside != null) 'park_outside': parkOutside,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6402,6 +6628,11 @@ class RecallsCompanion extends UpdateCompanion<RecallRow> {
     Value<String>? summary,
     Value<RecallStatus>? status,
     Value<DateTime?>? reportedOn,
+    Value<String?>? component,
+    Value<String?>? consequence,
+    Value<String?>? remedy,
+    Value<bool>? parkIt,
+    Value<bool>? parkOutside,
     Value<int>? rowid,
   }) {
     return RecallsCompanion(
@@ -6410,6 +6641,11 @@ class RecallsCompanion extends UpdateCompanion<RecallRow> {
       summary: summary ?? this.summary,
       status: status ?? this.status,
       reportedOn: reportedOn ?? this.reportedOn,
+      component: component ?? this.component,
+      consequence: consequence ?? this.consequence,
+      remedy: remedy ?? this.remedy,
+      parkIt: parkIt ?? this.parkIt,
+      parkOutside: parkOutside ?? this.parkOutside,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6434,6 +6670,21 @@ class RecallsCompanion extends UpdateCompanion<RecallRow> {
     if (reportedOn.present) {
       map['reported_on'] = Variable<DateTime>(reportedOn.value);
     }
+    if (component.present) {
+      map['component'] = Variable<String>(component.value);
+    }
+    if (consequence.present) {
+      map['consequence'] = Variable<String>(consequence.value);
+    }
+    if (remedy.present) {
+      map['remedy'] = Variable<String>(remedy.value);
+    }
+    if (parkIt.present) {
+      map['park_it'] = Variable<bool>(parkIt.value);
+    }
+    if (parkOutside.present) {
+      map['park_outside'] = Variable<bool>(parkOutside.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6448,6 +6699,232 @@ class RecallsCompanion extends UpdateCompanion<RecallRow> {
           ..write('summary: $summary, ')
           ..write('status: $status, ')
           ..write('reportedOn: $reportedOn, ')
+          ..write('component: $component, ')
+          ..write('consequence: $consequence, ')
+          ..write('remedy: $remedy, ')
+          ..write('parkIt: $parkIt, ')
+          ..write('parkOutside: $parkOutside, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RecallChecksTable extends RecallChecks
+    with TableInfo<$RecallChecksTable, RecallCheckRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecallChecksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _vehicleIdMeta = const VerificationMeta(
+    'vehicleId',
+  );
+  @override
+  late final GeneratedColumn<String> vehicleId = GeneratedColumn<String>(
+    'vehicle_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES vehicles (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _checkedAtMeta = const VerificationMeta(
+    'checkedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> checkedAt = GeneratedColumn<DateTime>(
+    'checked_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [vehicleId, checkedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'recall_checks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecallCheckRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('vehicle_id')) {
+      context.handle(
+        _vehicleIdMeta,
+        vehicleId.isAcceptableOrUnknown(data['vehicle_id']!, _vehicleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vehicleIdMeta);
+    }
+    if (data.containsKey('checked_at')) {
+      context.handle(
+        _checkedAtMeta,
+        checkedAt.isAcceptableOrUnknown(data['checked_at']!, _checkedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_checkedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {vehicleId};
+  @override
+  RecallCheckRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecallCheckRow(
+      vehicleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vehicle_id'],
+      )!,
+      checkedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}checked_at'],
+      )!,
+    );
+  }
+
+  @override
+  $RecallChecksTable createAlias(String alias) {
+    return $RecallChecksTable(attachedDatabase, alias);
+  }
+}
+
+class RecallCheckRow extends DataClass implements Insertable<RecallCheckRow> {
+  final String vehicleId;
+  final DateTime checkedAt;
+  const RecallCheckRow({required this.vehicleId, required this.checkedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['vehicle_id'] = Variable<String>(vehicleId);
+    map['checked_at'] = Variable<DateTime>(checkedAt);
+    return map;
+  }
+
+  RecallChecksCompanion toCompanion(bool nullToAbsent) {
+    return RecallChecksCompanion(
+      vehicleId: Value(vehicleId),
+      checkedAt: Value(checkedAt),
+    );
+  }
+
+  factory RecallCheckRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecallCheckRow(
+      vehicleId: serializer.fromJson<String>(json['vehicleId']),
+      checkedAt: serializer.fromJson<DateTime>(json['checkedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'vehicleId': serializer.toJson<String>(vehicleId),
+      'checkedAt': serializer.toJson<DateTime>(checkedAt),
+    };
+  }
+
+  RecallCheckRow copyWith({String? vehicleId, DateTime? checkedAt}) =>
+      RecallCheckRow(
+        vehicleId: vehicleId ?? this.vehicleId,
+        checkedAt: checkedAt ?? this.checkedAt,
+      );
+  RecallCheckRow copyWithCompanion(RecallChecksCompanion data) {
+    return RecallCheckRow(
+      vehicleId: data.vehicleId.present ? data.vehicleId.value : this.vehicleId,
+      checkedAt: data.checkedAt.present ? data.checkedAt.value : this.checkedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecallCheckRow(')
+          ..write('vehicleId: $vehicleId, ')
+          ..write('checkedAt: $checkedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(vehicleId, checkedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecallCheckRow &&
+          other.vehicleId == this.vehicleId &&
+          other.checkedAt == this.checkedAt);
+}
+
+class RecallChecksCompanion extends UpdateCompanion<RecallCheckRow> {
+  final Value<String> vehicleId;
+  final Value<DateTime> checkedAt;
+  final Value<int> rowid;
+  const RecallChecksCompanion({
+    this.vehicleId = const Value.absent(),
+    this.checkedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecallChecksCompanion.insert({
+    required String vehicleId,
+    required DateTime checkedAt,
+    this.rowid = const Value.absent(),
+  }) : vehicleId = Value(vehicleId),
+       checkedAt = Value(checkedAt);
+  static Insertable<RecallCheckRow> custom({
+    Expression<String>? vehicleId,
+    Expression<DateTime>? checkedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (vehicleId != null) 'vehicle_id': vehicleId,
+      if (checkedAt != null) 'checked_at': checkedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecallChecksCompanion copyWith({
+    Value<String>? vehicleId,
+    Value<DateTime>? checkedAt,
+    Value<int>? rowid,
+  }) {
+    return RecallChecksCompanion(
+      vehicleId: vehicleId ?? this.vehicleId,
+      checkedAt: checkedAt ?? this.checkedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (vehicleId.present) {
+      map['vehicle_id'] = Variable<String>(vehicleId.value);
+    }
+    if (checkedAt.present) {
+      map['checked_at'] = Variable<DateTime>(checkedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecallChecksCompanion(')
+          ..write('vehicleId: $vehicleId, ')
+          ..write('checkedAt: $checkedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7322,6 +7799,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PartVehiclesTable partVehicles = $PartVehiclesTable(this);
   late final $PartOrdersTable partOrders = $PartOrdersTable(this);
   late final $RecallsTable recalls = $RecallsTable(this);
+  late final $RecallChecksTable recallChecks = $RecallChecksTable(this);
   late final $GuidesTable guides = $GuidesTable(this);
   late final $SavedGuidesTable savedGuides = $SavedGuidesTable(this);
   late final $ReminderLogTable reminderLog = $ReminderLogTable(this);
@@ -7344,6 +7822,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     partVehicles,
     partOrders,
     recalls,
+    recallChecks,
     guides,
     savedGuides,
     reminderLog,
@@ -7419,6 +7898,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('recalls', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'vehicles',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('recall_checks', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -7899,6 +8385,24 @@ final class $$VehiclesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$RecallChecksTable, List<RecallCheckRow>>
+  _recallChecksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.recallChecks,
+    aliasName: $_aliasNameGenerator(db.vehicles.id, db.recallChecks.vehicleId),
+  );
+
+  $$RecallChecksTableProcessedTableManager get recallChecksRefs {
+    final manager = $$RecallChecksTableTableManager(
+      $_db,
+      $_db.recallChecks,
+    ).filter((f) => f.vehicleId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_recallChecksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$VehiclesTableFilterComposer
@@ -8123,6 +8627,31 @@ class $$VehiclesTableFilterComposer
           }) => $$RecallsTableFilterComposer(
             $db: $db,
             $table: $db.recalls,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> recallChecksRefs(
+    Expression<bool> Function($$RecallChecksTableFilterComposer f) f,
+  ) {
+    final $$RecallChecksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.recallChecks,
+      getReferencedColumn: (t) => t.vehicleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecallChecksTableFilterComposer(
+            $db: $db,
+            $table: $db.recallChecks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8443,6 +8972,31 @@ class $$VehiclesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> recallChecksRefs<T extends Object>(
+    Expression<T> Function($$RecallChecksTableAnnotationComposer a) f,
+  ) {
+    final $$RecallChecksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.recallChecks,
+      getReferencedColumn: (t) => t.vehicleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecallChecksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.recallChecks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$VehiclesTableTableManager
@@ -8464,6 +9018,7 @@ class $$VehiclesTableTableManager
             bool serviceItemsRefs,
             bool serviceLogEntriesRefs,
             bool recallsRefs,
+            bool recallChecksRefs,
           })
         > {
   $$VehiclesTableTableManager(_$AppDatabase db, $VehiclesTable table)
@@ -8580,6 +9135,7 @@ class $$VehiclesTableTableManager
                 serviceItemsRefs = false,
                 serviceLogEntriesRefs = false,
                 recallsRefs = false,
+                recallChecksRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -8589,6 +9145,7 @@ class $$VehiclesTableTableManager
                     if (serviceItemsRefs) db.serviceItems,
                     if (serviceLogEntriesRefs) db.serviceLogEntries,
                     if (recallsRefs) db.recalls,
+                    if (recallChecksRefs) db.recallChecks,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -8694,6 +9251,27 @@ class $$VehiclesTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (recallChecksRefs)
+                        await $_getPrefetchedData<
+                          VehicleRow,
+                          $VehiclesTable,
+                          RecallCheckRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$VehiclesTableReferences
+                              ._recallChecksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$VehiclesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).recallChecksRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.vehicleId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -8720,6 +9298,7 @@ typedef $$VehiclesTableProcessedTableManager =
         bool serviceItemsRefs,
         bool serviceLogEntriesRefs,
         bool recallsRefs,
+        bool recallChecksRefs,
       })
     >;
 typedef $$OdometerReadingsTableCreateCompanionBuilder =
@@ -12683,6 +13262,11 @@ typedef $$RecallsTableCreateCompanionBuilder =
       required String summary,
       required RecallStatus status,
       Value<DateTime?> reportedOn,
+      Value<String?> component,
+      Value<String?> consequence,
+      Value<String?> remedy,
+      Value<bool> parkIt,
+      Value<bool> parkOutside,
       Value<int> rowid,
     });
 typedef $$RecallsTableUpdateCompanionBuilder =
@@ -12692,6 +13276,11 @@ typedef $$RecallsTableUpdateCompanionBuilder =
       Value<String> summary,
       Value<RecallStatus> status,
       Value<DateTime?> reportedOn,
+      Value<String?> component,
+      Value<String?> consequence,
+      Value<String?> remedy,
+      Value<bool> parkIt,
+      Value<bool> parkOutside,
       Value<int> rowid,
     });
 
@@ -12744,6 +13333,31 @@ class $$RecallsTableFilterComposer
 
   ColumnFilters<DateTime> get reportedOn => $composableBuilder(
     column: $table.reportedOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get component => $composableBuilder(
+    column: $table.component,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get consequence => $composableBuilder(
+    column: $table.consequence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remedy => $composableBuilder(
+    column: $table.remedy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get parkIt => $composableBuilder(
+    column: $table.parkIt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get parkOutside => $composableBuilder(
+    column: $table.parkOutside,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12800,6 +13414,31 @@ class $$RecallsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get component => $composableBuilder(
+    column: $table.component,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get consequence => $composableBuilder(
+    column: $table.consequence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remedy => $composableBuilder(
+    column: $table.remedy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get parkIt => $composableBuilder(
+    column: $table.parkIt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get parkOutside => $composableBuilder(
+    column: $table.parkOutside,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$VehiclesTableOrderingComposer get vehicleId {
     final $$VehiclesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -12846,6 +13485,25 @@ class $$RecallsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get reportedOn => $composableBuilder(
     column: $table.reportedOn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get component =>
+      $composableBuilder(column: $table.component, builder: (column) => column);
+
+  GeneratedColumn<String> get consequence => $composableBuilder(
+    column: $table.consequence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get remedy =>
+      $composableBuilder(column: $table.remedy, builder: (column) => column);
+
+  GeneratedColumn<bool> get parkIt =>
+      $composableBuilder(column: $table.parkIt, builder: (column) => column);
+
+  GeneratedColumn<bool> get parkOutside => $composableBuilder(
+    column: $table.parkOutside,
     builder: (column) => column,
   );
 
@@ -12906,6 +13564,11 @@ class $$RecallsTableTableManager
                 Value<String> summary = const Value.absent(),
                 Value<RecallStatus> status = const Value.absent(),
                 Value<DateTime?> reportedOn = const Value.absent(),
+                Value<String?> component = const Value.absent(),
+                Value<String?> consequence = const Value.absent(),
+                Value<String?> remedy = const Value.absent(),
+                Value<bool> parkIt = const Value.absent(),
+                Value<bool> parkOutside = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecallsCompanion(
                 campaignId: campaignId,
@@ -12913,6 +13576,11 @@ class $$RecallsTableTableManager
                 summary: summary,
                 status: status,
                 reportedOn: reportedOn,
+                component: component,
+                consequence: consequence,
+                remedy: remedy,
+                parkIt: parkIt,
+                parkOutside: parkOutside,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -12922,6 +13590,11 @@ class $$RecallsTableTableManager
                 required String summary,
                 required RecallStatus status,
                 Value<DateTime?> reportedOn = const Value.absent(),
+                Value<String?> component = const Value.absent(),
+                Value<String?> consequence = const Value.absent(),
+                Value<String?> remedy = const Value.absent(),
+                Value<bool> parkIt = const Value.absent(),
+                Value<bool> parkOutside = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecallsCompanion.insert(
                 campaignId: campaignId,
@@ -12929,6 +13602,11 @@ class $$RecallsTableTableManager
                 summary: summary,
                 status: status,
                 reportedOn: reportedOn,
+                component: component,
+                consequence: consequence,
+                remedy: remedy,
+                parkIt: parkIt,
+                parkOutside: parkOutside,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -12996,6 +13674,268 @@ typedef $$RecallsTableProcessedTableManager =
       $$RecallsTableUpdateCompanionBuilder,
       (RecallRow, $$RecallsTableReferences),
       RecallRow,
+      PrefetchHooks Function({bool vehicleId})
+    >;
+typedef $$RecallChecksTableCreateCompanionBuilder =
+    RecallChecksCompanion Function({
+      required String vehicleId,
+      required DateTime checkedAt,
+      Value<int> rowid,
+    });
+typedef $$RecallChecksTableUpdateCompanionBuilder =
+    RecallChecksCompanion Function({
+      Value<String> vehicleId,
+      Value<DateTime> checkedAt,
+      Value<int> rowid,
+    });
+
+final class $$RecallChecksTableReferences
+    extends BaseReferences<_$AppDatabase, $RecallChecksTable, RecallCheckRow> {
+  $$RecallChecksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $VehiclesTable _vehicleIdTable(_$AppDatabase db) =>
+      db.vehicles.createAlias(
+        $_aliasNameGenerator(db.recallChecks.vehicleId, db.vehicles.id),
+      );
+
+  $$VehiclesTableProcessedTableManager get vehicleId {
+    final $_column = $_itemColumn<String>('vehicle_id')!;
+
+    final manager = $$VehiclesTableTableManager(
+      $_db,
+      $_db.vehicles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_vehicleIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RecallChecksTableFilterComposer
+    extends Composer<_$AppDatabase, $RecallChecksTable> {
+  $$RecallChecksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get checkedAt => $composableBuilder(
+    column: $table.checkedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$VehiclesTableFilterComposer get vehicleId {
+    final $$VehiclesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vehicleId,
+      referencedTable: $db.vehicles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VehiclesTableFilterComposer(
+            $db: $db,
+            $table: $db.vehicles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RecallChecksTableOrderingComposer
+    extends Composer<_$AppDatabase, $RecallChecksTable> {
+  $$RecallChecksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get checkedAt => $composableBuilder(
+    column: $table.checkedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$VehiclesTableOrderingComposer get vehicleId {
+    final $$VehiclesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vehicleId,
+      referencedTable: $db.vehicles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VehiclesTableOrderingComposer(
+            $db: $db,
+            $table: $db.vehicles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RecallChecksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RecallChecksTable> {
+  $$RecallChecksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get checkedAt =>
+      $composableBuilder(column: $table.checkedAt, builder: (column) => column);
+
+  $$VehiclesTableAnnotationComposer get vehicleId {
+    final $$VehiclesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vehicleId,
+      referencedTable: $db.vehicles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VehiclesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vehicles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RecallChecksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RecallChecksTable,
+          RecallCheckRow,
+          $$RecallChecksTableFilterComposer,
+          $$RecallChecksTableOrderingComposer,
+          $$RecallChecksTableAnnotationComposer,
+          $$RecallChecksTableCreateCompanionBuilder,
+          $$RecallChecksTableUpdateCompanionBuilder,
+          (RecallCheckRow, $$RecallChecksTableReferences),
+          RecallCheckRow,
+          PrefetchHooks Function({bool vehicleId})
+        > {
+  $$RecallChecksTableTableManager(_$AppDatabase db, $RecallChecksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecallChecksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecallChecksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecallChecksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> vehicleId = const Value.absent(),
+                Value<DateTime> checkedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecallChecksCompanion(
+                vehicleId: vehicleId,
+                checkedAt: checkedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String vehicleId,
+                required DateTime checkedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => RecallChecksCompanion.insert(
+                vehicleId: vehicleId,
+                checkedAt: checkedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$RecallChecksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({vehicleId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (vehicleId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.vehicleId,
+                                referencedTable: $$RecallChecksTableReferences
+                                    ._vehicleIdTable(db),
+                                referencedColumn: $$RecallChecksTableReferences
+                                    ._vehicleIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RecallChecksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RecallChecksTable,
+      RecallCheckRow,
+      $$RecallChecksTableFilterComposer,
+      $$RecallChecksTableOrderingComposer,
+      $$RecallChecksTableAnnotationComposer,
+      $$RecallChecksTableCreateCompanionBuilder,
+      $$RecallChecksTableUpdateCompanionBuilder,
+      (RecallCheckRow, $$RecallChecksTableReferences),
+      RecallCheckRow,
       PrefetchHooks Function({bool vehicleId})
     >;
 typedef $$GuidesTableCreateCompanionBuilder =
@@ -13531,6 +14471,8 @@ class $AppDatabaseManager {
       $$PartOrdersTableTableManager(_db, _db.partOrders);
   $$RecallsTableTableManager get recalls =>
       $$RecallsTableTableManager(_db, _db.recalls);
+  $$RecallChecksTableTableManager get recallChecks =>
+      $$RecallChecksTableTableManager(_db, _db.recallChecks);
   $$GuidesTableTableManager get guides =>
       $$GuidesTableTableManager(_db, _db.guides);
   $$SavedGuidesTableTableManager get savedGuides =>

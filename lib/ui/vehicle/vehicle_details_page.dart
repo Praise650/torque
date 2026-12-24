@@ -8,6 +8,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/torque_button.dart';
 import '../../widgets/torque_card.dart';
 import '../../widgets/torque_segmented.dart';
+import '../recalls/recalls_page.dart';
 import 'vehicle_details_view_model.dart';
 import 'vehicle_editors.dart';
 import '../../widgets/torque_icon.dart';
@@ -56,6 +57,7 @@ class VehicleDetailsPage extends StatelessWidget {
       onEdit: () => showEditVehicle(context, vehicle),
       onAddMod: () => showAddMod(context, vehicle),
       onRemoveMod: (id) => cubit.removeMod(vehicle.id, id),
+      onOpenRecalls: () => showRecalls(context, vehicle.id),
     );
   }
 }
@@ -70,6 +72,7 @@ class VehicleDetailsView extends StatefulWidget {
     this.onEdit,
     this.onAddMod,
     this.onRemoveMod,
+    this.onOpenRecalls,
   });
 
   final VehicleDetailsViewModel model;
@@ -78,6 +81,9 @@ class VehicleDetailsView extends StatefulWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onAddMod;
   final ValueChanged<String>? onRemoveMod;
+
+  /// Shows the "Recalls" button when set.
+  final VoidCallback? onOpenRecalls;
 
   @override
   State<VehicleDetailsView> createState() => _VehicleDetailsViewState();
@@ -157,6 +163,19 @@ class _VehicleDetailsViewState extends State<VehicleDetailsView> {
                 ).copyWith(fontFamily: 'monospace'),
               ),
             ),
+            if (widget.onOpenRecalls != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: TorqueButton(
+                    label: 'Recalls',
+                    kind: TorqueButtonKind.secondary,
+                    icon: TorqueIcons.triangleAlert,
+                    onPressed: widget.onOpenRecalls,
+                  ),
+                ),
+              ),
             const SizedBox(height: TorqueSpace.blockGap),
             Align(
               alignment: Alignment.centerLeft,

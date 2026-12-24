@@ -14,6 +14,7 @@ import 'package:torque/ui/profile/profile_screen.dart';
 import 'package:torque/ui/schedule/schedule_screen.dart';
 import 'package:torque/ui/welcome/welcome_screen.dart';
 
+import '../fakes/fake_recall_lookup.dart';
 import '../fakes/in_memory_repositories.dart';
 
 /// Accessibility checks over every main screen on sample data: tap targets,
@@ -65,6 +66,21 @@ void main() {
       await tapText(t, 'Profile', last: true);
       await tapText(t, '2020 Mazda MX-5 RF');
     },
+    'Recalls': (t) async {
+      await tapText(t, 'Profile', last: true);
+      await tapText(t, '2020 Mazda MX-5 RF');
+      await tapText(t, 'Recalls');
+    },
+    'Export sheet': (t) async {
+      await tapText(t, 'Profile', last: true);
+      final export = find.text('Export service history', skipOffstage: false);
+      await t.scrollUntilVisible(export, 200, scrollable: find.byType(Scrollable).last);
+      await t.ensureVisible(export);
+      await t.pumpAndSettle();
+      await t.tap(export);
+      await t.pumpAndSettle();
+      expect(find.text('CSV spreadsheet'), findsOneWidget);
+    },
     'Orders tab': (t) async {
       await tapText(t, 'Parts & DIY', last: true);
       await tapText(t, 'Orders');
@@ -89,6 +105,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(AppScope(
       repositories: InMemoryRepositories(data),
+      recallLookup: FakeRecallLookup(),
       child: MaterialApp(
         theme: buildTorqueTheme(),
         builder: (context, child) => MediaQuery(

@@ -11,6 +11,10 @@ class NotificationContent {
   final String payload;
 }
 
+/// The second half of a recall notification's payload ("vehicleId|recalls"),
+/// where a service reminder carries the item id.
+const recallPayloadItem = 'recalls';
+
 /// Delivers local notifications. The only part of reminders that touches the
 /// operating system; everything else is plain Dart.
 abstract interface class ReminderNotifier {
@@ -23,8 +27,9 @@ abstract interface class ReminderNotifier {
   /// Returns whether it is granted.
   Future<bool> requestPermission();
 
-  /// Cancels scheduled notifications that have not been delivered yet.
-  /// Delivered ones stay in the tray.
+  /// Cancels scheduled service reminders that have not been delivered yet.
+  /// Delivered ones stay in the tray, and so do recall notices waiting for
+  /// quiet hours to end.
   Future<void> cancelPending();
 
   Future<void> deliver(NotificationContent content);
