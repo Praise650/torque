@@ -48,6 +48,14 @@ dependencies:
   flutter_timezone: ^5.1.1
   flutter_svg: ^2.3.0
   maplibre: 0.3.3+2
+  pdf: ^3.12.0
+  share_plus: ^12.0.2
+
+dependency_overrides:
+  # image 4.11.0 (pulled in by pdf) calls an archive API that the newest archive
+  # for this SDK, 4.0.9, lacks, so it does not compile. Drop after a Flutter
+  # upgrade.
+  image: 4.9.2
 
 dev_dependencies:
   flutter_test:
