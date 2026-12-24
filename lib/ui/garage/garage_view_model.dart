@@ -129,7 +129,10 @@ class GarageViewModel {
       recall: recall == null
           ? null
           : RecallBannerData(
-              title: 'Open recall · NHTSA ${recall.campaignId}',
+              // Matched by model, not VIN, so it may not apply to this car.
+              title: recall.parkIt
+                  ? 'Do-not-drive recall · NHTSA ${recall.shortId}'
+                  : 'Model recall · NHTSA ${recall.shortId}',
               summary: recall.summary,
             ),
       nextUp: [

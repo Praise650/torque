@@ -93,7 +93,7 @@ void main() {
       expect(m.syncLive, isTrue);
       expect(m.chips.map((c) => c.label), ['MX-5 RF', 'Ioniq 5']);
       expect(m.chips.map((c) => c.selected), [true, false]);
-      expect(m.recall!.title, 'Open recall · NHTSA 24V-118');
+      expect(m.recall!.title, 'Model recall · NHTSA 24V-118');
       expect(m.hasAlerts, isTrue);
       expect(m.nextUp, hasLength(3));
       expect(m.nextUp.first.title, 'Engine oil & filter · 0W-20 · 4.5 qt');
@@ -191,7 +191,7 @@ void main() {
       expect(find.text('41,200'), findsOneWidget);
       expect(find.text('2020 Mazda MX-5 RF · Grand Touring'), findsOneWidget);
       expect(find.text('OBD-II · synced 12 min ago'), findsOneWidget);
-      expect(find.text('Open recall · NHTSA 24V-118'), findsOneWidget);
+      expect(find.text('Model recall · NHTSA 24V-118'), findsOneWidget);
       expect(find.text('Next up'), findsOneWidget);
       expect(find.text('Overdue'), findsOneWidget);
       expect(find.text('Oil life'), findsOneWidget);
@@ -204,7 +204,7 @@ void main() {
 
       await t.tap(find.text('Ioniq 5'));
       await t.tap(find.bySemanticsLabel('Add vehicle'));
-      await t.tap(find.text('Open recall · NHTSA 24V-118'));
+      await t.tap(find.text('Model recall · NHTSA 24V-118'));
       await t.tap(find.text('Schedule'));
       await t.tap(find.text(m.nextUp.first.title));
 

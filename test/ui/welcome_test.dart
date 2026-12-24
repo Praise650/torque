@@ -34,7 +34,7 @@ void main() {
       home: WelcomeScreen(onAddVehicle: () => taps++),
     ));
     expect(find.text('Every interval. Every part. Logged.'), findsOneWidget);
-    expect(find.textContaining('recall notices by VIN'), findsOneWidget);
+    expect(find.textContaining('see recalls for your model'), findsOneWidget);
     expect(find.text('I already have an account'), findsNothing); // no accounts yet
 
     await t.tap(find.text('Add your first vehicle'));

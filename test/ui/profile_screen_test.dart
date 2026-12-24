@@ -30,7 +30,7 @@ void main() {
       expect(m.initials, 'EO');
       expect(m.contactLine, 'edith@example.com · Austin, TX');
       expect(m.leadLabel, '1,000 mi / 30 days');
-      expect(m.recallLabel, 'Weekly, by VIN');
+      expect(m.recallLabel, 'Weekly, by model');
       expect(m.pushEnabled, isTrue);
       expect(m.vehicles.map((v) => v.title), ['2020 Mazda MX-5 RF', '2023 Hyundai Ioniq 5']);
       expect(m.vehicles.map((v) => v.tag), ['Gas', 'EV']);

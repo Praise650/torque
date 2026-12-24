@@ -100,8 +100,8 @@ class ProfileViewModel {
       ),
       notificationsBlocked: r.pushEnabled && notificationsDenied,
       recallLabel: recallDays == 7
-          ? 'Weekly, by VIN'
-          : 'Every $recallDays days, by VIN',
+          ? 'Weekly, by model'
+          : 'Every $recallDays days, by model',
       unitSystem: u.unitSystem,
     );
   }

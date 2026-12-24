@@ -11,6 +11,7 @@ import '../../widgets/torque_button.dart';
 import '../../widgets/torque_card.dart';
 import '../../widgets/torque_tag.dart';
 import '../add_vehicle/add_vehicle_page.dart';
+import '../recalls/recalls_page.dart';
 import '../format.dart';
 import 'garage_view_model.dart';
 import '../../widgets/torque_icon.dart';
@@ -36,6 +37,7 @@ class GarageScreen extends StatelessWidget {
     return GarageView(
       model: model,
       onSelectVehicle: context.read<GarageCubit>().select,
+      onOpenRecall: () => showRecalls(context, garage.selected!.id),
       onAddVehicle: () => showAddVehicle(context),
       // Keep the last row clear of Android's floating "Log service" button.
       bottomPadding: Theme.of(context).platform == TargetPlatform.iOS ? 24 : 96,
@@ -342,6 +344,8 @@ class _RecallBanner extends StatelessWidget {
                 ),
                 Text(
                   data.summary,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TorqueText.body(12, color: TorqueColors.accent800, height: 1.3),
                 ),
               ],

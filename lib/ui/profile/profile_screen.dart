@@ -14,6 +14,7 @@ import '../../widgets/torque_segmented.dart';
 import '../../widgets/torque_tag.dart';
 import '../add_vehicle/add_vehicle_page.dart';
 import '../vehicle/vehicle_details_page.dart';
+import 'export_sheet.dart';
 import 'profile_editors.dart';
 import 'profile_view_model.dart';
 
@@ -48,11 +49,11 @@ class ProfileScreen extends StatelessWidget {
       onUnits: cubit.setUnitSystem,
       onOpenVehicle: (id) => showVehicleDetails(context, id),
       onAddVehicle: () => showAddVehicle(context),
+      onExport: () => showExportHistory(context),
     );
   }
 }
 
-/// "Export service history" from the design is left out until export exists.
 class ProfileView extends StatelessWidget {
   const ProfileView({
     super.key,
@@ -64,6 +65,7 @@ class ProfileView extends StatelessWidget {
     this.onUnits,
     this.onAddVehicle,
     this.onOpenVehicle,
+    this.onExport,
   });
 
   final ProfileViewModel model;
@@ -73,6 +75,9 @@ class ProfileView extends StatelessWidget {
   final ValueChanged<bool>? onTogglePush;
   final ValueChanged<UnitSystem>? onUnits;
   final ValueChanged<String>? onOpenVehicle;
+
+  /// Shows the "Export service history" button when set.
+  final VoidCallback? onExport;
 
   /// Shows the "+ Add" link when set.
   final VoidCallback? onAddVehicle;
@@ -187,6 +192,16 @@ class ProfileView extends StatelessWidget {
             ),
           ),
         ),
+        if (onExport != null) ...[
+          const SizedBox(height: TorqueSpace.blockGap),
+          TorqueButton(
+            label: 'Export service history',
+            kind: TorqueButtonKind.secondary,
+            height: 50,
+            expand: true,
+            onPressed: onExport,
+          ),
+        ],
       ],
     );
   }
