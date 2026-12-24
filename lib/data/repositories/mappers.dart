@@ -45,6 +45,11 @@ Recall recallFromRow(RecallRow r) => Recall(
   summary: r.summary,
   status: r.status,
   reportedOn: r.reportedOn,
+  component: r.component,
+  consequence: r.consequence,
+  remedy: r.remedy,
+  parkIt: r.parkIt,
+  parkOutside: r.parkOutside,
 );
 
 String guideBodyToJson(Guide g) => jsonEncode({
