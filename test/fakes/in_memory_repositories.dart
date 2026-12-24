@@ -167,6 +167,43 @@ class _Recalls implements RecallRepository {
   @override
   Stream<List<Recall>> watch(String vehicleId) => _s.map((l) => l.where((r) => r.vehicleId == vehicleId).toList());
   @override
+  Future<List<Recall>> saveLookup(String vehicleId, List<Recall> found, {required DateTime at}) async {
+    final stored = {for (final r in _s.value.where((r) => r.vehicleId == vehicleId)) r.campaignId: r};
+    final merged = {
+      ...stored,
+      for (final r in found) r.campaignId: stored[r.campaignId]?.isOpen == false ? stored[r.campaignId]! : r,
+    };
+    _s.add([..._s.value.where((r) => r.vehicleId != vehicleId), ...merged.values]);
+    _checked.add({..._checked.value, vehicleId: at});
+    return [for (final r in found) if (!stored.containsKey(r.campaignId)) r];
+  }
+
+  final _checked = BehaviorSubject<Map<String, DateTime>>.seeded({});
+
+  @override
+  Stream<Map<String, DateTime>> watchCheckedAt() => _checked;
+
+  @override
+  Future<void> setStatus(String vehicleId, String campaignId, RecallStatus status) async => _s.add([
+        for (final r in _s.value)
+          if (r.vehicleId == vehicleId && r.campaignId == campaignId)
+            Recall(
+              campaignId: r.campaignId,
+              vehicleId: r.vehicleId,
+              summary: r.summary,
+              status: status,
+              reportedOn: r.reportedOn,
+              component: r.component,
+              consequence: r.consequence,
+              remedy: r.remedy,
+              parkIt: r.parkIt,
+              parkOutside: r.parkOutside,
+            )
+          else
+            r,
+      ]);
+
+  @override
   Future<void> replaceForVehicle(String vehicleId, List<Recall> recalls) async =>
       _s.add([..._s.value.where((r) => r.vehicleId != vehicleId), ...recalls]);
 }

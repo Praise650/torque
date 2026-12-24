@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../domain/reminder_notifier.dart';
 import '../state/garage_cubit.dart';
 import '../state/reminder_cubit.dart';
+import '../ui/recalls/recalls_page.dart';
 import 'app_shell.dart';
 
-/// Sends a tapped reminder to the Schedule: selects the vehicle it was about,
+/// Sends a tapped reminder to the Schedule (a recall notice to its recalls): selects the vehicle it was about,
 /// closes anything open on top, and asks the shell for the Schedule tab.
 class ReminderRouting extends StatefulWidget {
   const ReminderRouting({super.key, required this.builder});
@@ -37,7 +39,12 @@ class _ReminderRoutingState extends State<ReminderRouting> {
   void _open(ReminderTap tap) {
     context.read<GarageCubit>().select(tap.vehicleId);
     Navigator.of(context).popUntil((r) => r.isFirst);
-    _navigation.add(ShellTab.schedule);
+    if (tap.itemId == recallPayloadItem) {
+      _navigation.add(ShellTab.garage);
+      showRecalls(context, tap.vehicleId);
+    } else {
+      _navigation.add(ShellTab.schedule);
+    }
   }
 
   @override

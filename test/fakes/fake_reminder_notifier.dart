@@ -41,7 +41,7 @@ class FakeReminderNotifier implements ReminderNotifier {
   @override
   Future<void> cancelPending() async {
     cancels++;
-    scheduled.clear();
+    scheduled.removeWhere((s) => !s.$1.payload.endsWith('|$recallPayloadItem'));
   }
 
   @override
